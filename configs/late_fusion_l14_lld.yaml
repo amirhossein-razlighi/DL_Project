@@ -6,5 +6,5 @@ seed: 42
 model: {type: late_fusion, backbone: "vit_large_patch14_clip_224.laion2b", pretrained: true, head_hidden: 256, dropout: 0.1, image_dropout: 0.1, freeze_backbone_epochs: 0}
 data: {split: by_ad, image_size: 224, batch_size: 64, num_workers: 8, norm: auto}
 optim: {lr_head: 1.0e-3, lr_backbone: 3.0e-5, layer_decay: 0.9, weight_decay: 0.05}
-train: {epochs: 12, patience: 3, amp: true, amp_dtype: bfloat16, grad_clip: 1.0, warmup_steps: 200, loss: huber, huber_beta: 0.1}
+train: {epochs: 10, patience: 3, amp: true, amp_dtype: bfloat16, grad_clip: 1.0, warmup_steps: 200, loss: huber, huber_beta: 0.1}
 eval: {tta_flip: false}

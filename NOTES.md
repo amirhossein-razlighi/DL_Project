@@ -275,6 +275,22 @@ fusion result is not a single-seed fluke. No leakage flags (max R² log 0.981).
 Also added: `late_fusion_plr` (fine-tuned CLIP + this tabular branch, `src/models/late_fusion_plr.py`) and
 `data.holdout_models` in the trainer (opt-in, by_model only: early stopping on held-out train genmodels).
 
+## Stage 4e: late_fusion_plr and frozen CLIP L/14 (2026-11-28, rorqual H100)
+Test MAPE (MAE log); bootstrap = test MAE log, deep − baseline, 95% CI (recomputed by the coordinator, identical):
+| model | by_ad | by_model | by_ad vs xgboost_tabular | by_model vs xgboost_tabular_clip_pca |
+|---|---|---|---|---|
+| deep_ensemble (B/32, 5 seeds) | 8.06 (0.0789) | **12.50** (0.1207) | −0.0081 [−0.0096, −0.0066] | **−0.0117 [−0.0140, −0.0094]** |
+| deep_ensemble_l14 (frozen CLIP L/14, 5 seeds) | **7.86** (0.0773) | 13.31 (0.1297) | **−0.0097 [−0.0113, −0.0082]** | −0.0027 [−0.0051, −0.0004] |
+| late_fusion_plr_b16 (fine-tuned CLIP B/16 + PLR tabular) | 8.40 (0.0827) | 12.55 (0.1227) | −0.0043 [−0.0062, −0.0026] | −0.0097 [−0.0127, −0.0068] |
+| mlp_plr_clipl14_id (single) | 8.27 | 14.52 | | |
+Every deep row beats XGBoost on both splits. Files: `results/logs/deep_vs_xgb_bootstrap{,_l14,_late_fusion_plr_b16}.csv`.
+- late_fusion_plr_b16 by_ad peaked at epoch 10 of 10 (still improving); by_model uses `data.holdout_models`, so its
+  logged val is the internal model-disjoint val.
+- Selection caveat (open decision): by val, L/14 wins on by_ad (official val 0.0771 vs 0.0788) AND on by_model
+  (internal val members 0.114–0.124 vs 0.123–0.129). Test agrees on by_ad but not on by_model (13.31% vs 12.50%).
+  The internal val has only ~70 genmodels, so it is a noisy guide for unseen-model performance. Both ensembles are
+  in the table; the headline choice must not be made on test.
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

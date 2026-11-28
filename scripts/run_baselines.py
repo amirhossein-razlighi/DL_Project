@@ -38,6 +38,7 @@ def main():
         cfg = yaml.safe_load(f)
     R = args.results_dir
     os.makedirs(os.path.join(R, "figures"), exist_ok=True)
+    os.makedirs(os.path.join(R, "logs"), exist_ok=True)
     set_seed(SEED)
 
     if args.smoke:
@@ -150,9 +151,9 @@ def main():
     plt.savefig(os.path.join(R, "figures", "shap_bar_by_ad.png"), dpi=150)
     plt.close()
     imp = pd.DataFrame({"feature": names, "mean_abs_shap": np.abs(sv).mean(0), "model": name})
-    imp.sort_values("mean_abs_shap", ascending=False).to_csv(os.path.join(R, "shap_importance_by_ad.csv"), index=False)
+    imp.sort_values("mean_abs_shap", ascending=False).to_csv(os.path.join(R, "logs", "shap_importance_by_ad.csv"), index=False)
 
-    pd.DataFrame(tuning).to_csv(os.path.join(R, "baselines_tuning.csv"), index=False)
+    pd.DataFrame(tuning).to_csv(os.path.join(R, "logs", "baselines_tuning.csv"), index=False)
     out = pd.DataFrame(summary)
     os.makedirs(os.path.join(R, "tables"), exist_ok=True)
     out.to_csv(os.path.join(R, "tables", "baselines_summary.csv"), index=False)

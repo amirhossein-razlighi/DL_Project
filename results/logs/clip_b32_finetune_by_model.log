@@ -1,0 +1,23 @@
+model=clip_b32_finetune split=by_model device=cuda results_dir=results
+model type=timm_backbone kind=image params=87.7M tab_dim=67
+train rows=46075 val rows=8120 test rows=6332
+
+
+                                                                         
+epoch 1: train_loss=0.2447 val_mae_log=0.2251 val_mape=23.9% lr=9.61e-04 (32s)
+
+                                                                         
+epoch 2: train_loss=0.1758 val_mae_log=0.1993 val_mape=20.0% lr=7.33e-04 (33s)
+
+                                                                         
+epoch 3: train_loss=0.1489 val_mae_log=0.1872 val_mape=18.8% lr=4.01e-04 (38s)
+
+                                                                         
+epoch 4: train_loss=0.1259 val_mae_log=0.1722 val_mape=18.2% lr=1.13e-04 (37s)
+
+                                                                         
+epoch 5: train_loss=0.1117 val_mae_log=0.1690 val_mape=17.5% lr=0.00e+00 (32s)
+loaded best checkpoint (epoch 5, val_mae_log=0.1690)
+val: n=7398 mae_log=0.1676 rmse_log=0.2307 r2=0.920 mae_gbp=2721 mape=17.3% medape=12.5%  -> results/val/clip_b32_finetune_by_model.csv
+test: n=5826 mae_log=0.2839 rmse_log=0.3663 r2=0.768 mae_gbp=4440 mape=30.0% medape=23.6%  -> results/clip_b32_finetune_by_model.csv
+WALL_SECONDS=191

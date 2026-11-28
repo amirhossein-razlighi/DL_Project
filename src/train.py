@@ -102,9 +102,16 @@ def make_dataset(kind, split_col, part, cfg, preprocessor, train):
     if kind == "tab":
         return TabularDataset(split_col, part, preprocessor)
     tf = get_default_transforms(train, size)
-    if cfg["data"].get("norm", "imagenet") == "clip":  # swap the Normalize step for CLIP stats
+    norm_mode = cfg["data"].get("norm", "imagenet")
+    if norm_mode in ("clip", "auto"):  # swap the Normalize step
         import torchvision.transforms as T
-        norm = T.Normalize((0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711))
+        if norm_mode == "clip":
+            mean, std = (0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711)
+        else:  # "auto": mean/std of the backbone's timm pretrained cfg (CLIP B/16 != CLIP L/14 laion2b)
+            import timm
+            pc = timm.models.get_pretrained_cfg(cfg["model"]["backbone"])
+            mean, std = tuple(pc.mean), tuple(pc.std)
+        norm = T.Normalize(mean, std)
         tf = T.Compose([x for x in tf.transforms if not isinstance(x, T.Normalize)] + [norm])
     if kind == "image":
         return ImageDataset(split_col, part, tf)

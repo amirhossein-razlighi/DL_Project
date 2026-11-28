@@ -40,11 +40,14 @@ Source: `results/tables/main_table.md`. Best value per column in bold.
 | ft_transformer_clip | 1,463 | 9.1 | 3,258 | 0.090 | 8,272 | 2,109 | 14.0 | 4,303 | 0.137 | 5,826 |
 | ft_transformer_clip_id | 1,353 | 8.6 | 2,784 | 0.085 | 8,272 | 2,031 | 13.2 | 4,405 | 0.128 | 5,826 |
 | mlp_plr_clip_id | 1,396 | 8.5 | 3,060 | 0.083 | 8,272 | 1,939 | 13.8 | 4,000 | 0.131 | 5,826 |
-| deep_ensemble | **1,252** | **8.1** | **2,515** | **0.079** | 8,272 | **1,768** | **12.5** | **3,805** | **0.121** | 5,826 |
+| mlp_plr_clipl14_id | 1,325 | 8.3 | 2,673 | 0.082 | 8,272 | 2,306 | 14.5 | 4,754 | 0.143 | 5,826 |
+| deep_ensemble | 1,252 | 8.1 | **2,515** | 0.079 | 8,272 | **1,768** | **12.5** | **3,805** | **0.121** | 5,826 |
+| deep_ensemble_l14 | **1,244** | **7.9** | 2,528 | **0.077** | 8,272 | 2,043 | 13.3 | 4,350 | 0.130 | 5,826 |
 | late_fusion | 1,553 | 9.4 | 3,408 | 0.092 | 8,272 | 1,864 | 12.6 | 3,952 | 0.122 | 5,826 |
 | late_fusion_s1 |  |  |  |  |  | 1,967 | 12.9 | 4,267 | 0.125 | 5,826 |
 | late_fusion_s2 |  |  |  |  |  | 2,024 | 13.1 | 4,436 | 0.127 | 5,826 |
 | late_fusion_s3 |  |  |  |  |  | 1,987 | 12.8 | 4,363 | 0.125 | 5,826 |
+| late_fusion_plr_b16 | 1,365 | 8.4 | 2,893 | 0.083 | 8,272 | 1,960 | 12.5 | 4,641 | 0.123 | 5,826 |
 
 Figures: `results/figures/summary_ladder.png`, `summary_seen_vs_unseen.png`.
 
@@ -54,7 +57,7 @@ Figures: `results/figures/summary_ladder.png`, `summary_seen_vs_unseen.png`.
 - Best image only model by_model: clip_b32_finetune (MAPE 30.0%) vs xgboost_tabular (16.5%).
 - Best image + mileage/year model by_ad: clip_b32_mileage_year_mlp (MAPE 13.2%) vs xgboost_tabular (8.9%).
 - Best image + mileage/year model by_model: clip_b32_mileage_year_mlp (MAPE 25.4%) vs xgboost_tabular (16.5%).
-- Lowest test MAPE by_ad: deep_ensemble (8.1%); xgboost_tabular: 8.9%.
+- Lowest test MAPE by_ad: deep_ensemble_l14 (7.9%); xgboost_tabular: 8.9%.
 - Lowest test MAPE by_model: deep_ensemble (12.5%); xgboost_tabular: 16.5%.
 - Degradation from by_ad to by_model (MAPE points): clip_b32_finetune +12.0, xgboost_tabular +7.6.
 - Photo added value by_ad: 1 of 3 comparisons show a significant MAE log reduction, 1 a significant increase (95% bootstrap CI).

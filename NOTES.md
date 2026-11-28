@@ -291,6 +291,9 @@ Every deep row beats XGBoost on both splits. Files: `results/logs/deep_vs_xgb_bo
   The internal val has only ~70 genmodels, so it is a noisy guide for unseen-model performance. Both ensembles are
   in the table; the headline choice must not be made on test.
 
+## TODO before submission
+- Scrub cluster home paths (contain the cluster username) from rorqual logs in `results/logs/` (`/home/<user>/...` → repo-relative).
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

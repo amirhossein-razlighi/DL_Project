@@ -233,7 +233,7 @@ def main():
     base = cfgs["base"]
     import tempfile
     R_ = a.results_dir or (tempfile.mkdtemp(prefix="deep_fusion_smoke_") if a.smoke else os.path.join(REPO_ROOT, "results"))
-    print("results dir:", R_, flush=True)
+    print("results dir:", os.path.relpath(R_, REPO_ROOT) if R_.startswith(REPO_ROOT) else R_, flush=True)
     for d in ["curves", "logs", "val"]:
         os.makedirs(os.path.join(R_, d), exist_ok=True)
     log_path = os.path.join(R_, "logs", "deep_fusion_tuning.csv")

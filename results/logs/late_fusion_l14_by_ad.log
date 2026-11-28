@@ -1,0 +1,38 @@
+model=late_fusion_l14 split=by_ad device=cuda results_dir=results
+model type=late_fusion kind=both params=303.5M tab_dim=65
+train rows=42402 val rows=9062 test rows=9063
+
+
+                                                                          
+epoch 1: train_loss=0.1331 val_mae_log=0.0986 val_mape=9.9% lr=9.87e-04 (82s)
+
+                                                                          
+epoch 2: train_loss=0.0824 val_mae_log=0.1049 val_mape=10.0% lr=9.26e-04 (81s)
+
+                                                                          
+epoch 3: train_loss=0.0769 val_mae_log=0.0959 val_mape=9.6% lr=8.21e-04 (81s)
+
+                                                                          
+epoch 4: train_loss=0.0728 val_mae_log=0.0937 val_mape=9.7% lr=6.82e-04 (82s)
+
+                                                                          
+epoch 5: train_loss=0.0692 val_mae_log=0.0886 val_mape=8.8% lr=5.24e-04 (81s)
+
+                                                                          
+epoch 6: train_loss=0.0659 val_mae_log=0.0971 val_mape=9.4% lr=3.64e-04 (81s)
+
+                                                                          
+epoch 7: train_loss=0.0615 val_mae_log=0.0852 val_mape=8.4% lr=2.18e-04 (81s)
+
+                                                                          
+epoch 8: train_loss=0.0576 val_mae_log=0.0822 val_mape=8.3% lr=1.01e-04 (81s)
+
+                                                                          
+epoch 9: train_loss=0.0544 val_mae_log=0.0816 val_mape=8.3% lr=2.60e-05 (81s)
+
+                                                                           
+epoch 10: train_loss=0.0523 val_mae_log=0.0816 val_mape=8.2% lr=0.00e+00 (81s)
+loaded best checkpoint (epoch 10, val_mae_log=0.0816)
+val: n=8272 mae_log=0.0816 rmse_log=0.1211 r2=0.978 mae_gbp=1339 mape=8.2% medape=5.7%  -> results/val/late_fusion_l14_by_ad.csv
+test: n=8272 mae_log=0.0814 rmse_log=0.1198 r2=0.979 mae_gbp=1324 mape=8.3% medape=5.7%  -> results/late_fusion_l14_by_ad.csv
+WALL_SECONDS=883

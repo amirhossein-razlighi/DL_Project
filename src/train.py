@@ -49,6 +49,12 @@ SMOKE_EVAL_ADS = 200
 
 
 # ----------------------------------------------------------------------------- config
+def rel(path):
+    """Repo-relative path for log lines (absolute paths only if outside the repo)."""
+    p = os.path.relpath(path, REPO_ROOT)
+    return path if p.startswith("..") else p
+
+
 def deep_update(base, new):
     for k, v in new.items():
         if isinstance(v, dict) and isinstance(base.get(k), dict):
@@ -238,7 +244,7 @@ def main(argv=None):
     ckpt_dir = os.path.join(results_dir if custom else REPO_ROOT, "checkpoints", f"{name}_{split}")
     os.makedirs(ckpt_dir, exist_ok=True)
     os.makedirs(os.path.join(results_dir, "curves"), exist_ok=True)
-    print(f"model={name} split={split} device={device} results_dir={results_dir}")
+    print(f"model={name} split={split} device={device} results_dir={rel(results_dir)}")
 
     # tabular preprocessor: fit on the train split only, saved next to the checkpoint
     ads, _, splits = load_tables()
@@ -376,7 +382,7 @@ def main(argv=None):
         path = write_predictions(ids, yt, yp, name, split, val=is_val, results_dir=results_dir)
         m = compute_metrics(*ad_level(ids, yt, yp))
         print(f"{part}: n={m['n']} mae_log={m['mae_log']:.4f} rmse_log={m['rmse_log']:.4f} r2={m['r2_log']:.3f} "
-              f"mae_gbp={m['mae_gbp']:.0f} mape={m['mape']:.1f}% medape={m['medape']:.1f}%  -> {path}")
+              f"mae_gbp={m['mae_gbp']:.0f} mape={m['mape']:.1f}% medape={m['medape']:.1f}%  -> {rel(path)}")
 
 
 if __name__ == "__main__":

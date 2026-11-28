@@ -115,16 +115,15 @@ def main():
             run_mlp(f"{bb}_probe_mlp", split, xs, parts)
             my = mileage_year(parts)
             run_mlp(f"{bb}_mileage_year_mlp", split, {p: np.concatenate([xs[p], my[p]], 1) for p in PARTS}, parts)
-        pd.DataFrame(tuning).to_csv(os.path.join(a.results_dir, "probes_tuning.csv"), index=False)
+        logs = os.path.join(a.results_dir, "logs")
+        os.makedirs(logs, exist_ok=True)
+        pd.DataFrame(tuning).to_csv(os.path.join(logs, "probes_tuning.csv"), index=False)
 
-    # image_mileage_year_mlp = the backbone whose plain MLP probe has the best val MAE on by_ad
+    # The backbone whose plain MLP probe has the best val MAE on by_ad is the one used downstream
+    # (fine-tuning / fusion). Both <backbone>_mileage_year_mlp rows stay in the results table.
     best_bb = min(BACKBONES, key=lambda b: scores[(f"{b}_probe_mlp", "by_ad")])
     print(f"best backbone on val (by_ad, MLP probe): {best_bb}")
-    for split in SPLIT_COLS:
-        for sub in ["", "val"]:
-            src = os.path.join(a.results_dir, sub, f"{best_bb}_mileage_year_mlp_{split}.csv")
-            pd.read_csv(src).to_csv(os.path.join(a.results_dir, sub, f"image_mileage_year_mlp_{split}.csv"), index=False)
-    with open(os.path.join(a.results_dir, "probes_best_backbone.txt"), "w") as f:
+    with open(os.path.join(a.results_dir, "logs", "probes_best_backbone.txt"), "w") as f:
         f.write(best_bb + "\n")
 
 

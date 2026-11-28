@@ -15,9 +15,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.evaluate import evaluate_file  # noqa: E402
 
 # Row order of the table; models not listed here are appended alphabetically. Edit freely.
-LADDER = ["mean_baseline", "ridge_tabular", "xgboost_tabular", "lightgbm_tabular", "resnet18_scratch",
+LADDER = ["mean_baseline", "ridge_tabular", "xgboost_tabular", "lightgbm_tabular", "xgboost_tabular_id", "resnet18_scratch",
           "clip_b32_probe_ridge", "clip_b32_probe_mlp", "dinov2_s_probe_ridge", "dinov2_s_probe_mlp",
-          "dinov2_finetune", "image_mileage_year_mlp", "late_fusion", "film_fusion"]
+          "dinov2_finetune", "clip_b32_mileage_year_mlp", "dinov2_s_mileage_year_mlp", "late_fusion", "film_fusion"]
 
 SPLITS = ["by_ad", "by_model"]
 # (metric key, header, formatter)

@@ -89,6 +89,55 @@ MD5 hashing showed 283 photo files shared by 652 ads. 121 of them crossed train/
 - Splits are now made over **photo groups** (union-find over shared MD5s). `tests/test_splits.py` asserts that
   no identical photo spans two splits.
 
+## Stage 2: baselines, frozen embeddings, trainer (2026-11-28)
+All numbers are test-set metrics from `results/tables/main_table.md` (built by `scripts/make_results_table.py`).
+Tuning always on val; test only predicted once.
+
+| model | by_ad MAE £ | by_ad MAPE | by_model MAE £ | by_model MAPE |
+|---|---:|---:|---:|---:|
+| mean_baseline | 10,328 | 82.5 | 8,385 | 84.6 |
+| ridge_tabular | 3,465 | 18.8 | 3,203 | 19.7 |
+| xgboost_tabular | 1,353 | 8.9 | 2,410 | 16.5 |
+| lightgbm_tabular | 1,389 | 9.1 | 2,397 | 16.2 |
+| xgboost_tabular_id (reference, + maker/genmodel) | 1,337 | 8.9 | 5,356 | 36.6 |
+| clip_b32_probe_ridge | 4,676 | 29.3 | 5,236 | 37.8 |
+| clip_b32_probe_mlp | 3,139 | 20.5 | 4,844 | 35.3 |
+| dinov2_s_probe_ridge | 5,687 | 35.7 | 5,749 | 45.3 |
+| dinov2_s_probe_mlp | 3,375 | 21.4 | 5,255 | 39.0 |
+| clip_b32_mileage_year_mlp | 2,254 | 13.2 | 4,197 | 25.4 |
+| dinov2_s_mileage_year_mlp | 2,506 | 14.5 | 4,487 | 29.2 |
+
+Baselines (baselines-agent, `scripts/run_baselines.py`, 8 min CPU):
+- XGBoost: depth 6, lr 0.05, ~2.2–2.4k trees (early stopping on val). LightGBM: 63 leaves, lr 0.05.
+- SHAP top features (XGBoost by_ad): engine_power, age, mileage, gearbox, bodytype, engine size, reg_year,
+  length, height, wheelbase. Figures in `results/figures/shap_*.png`.
+- Adding maker/genmodel identity barely helps by_ad, and badly hurts by_model (36.6% vs 16.5% MAPE): the trees
+  lean on identity, which is missing for unseen models. Report it as a reference row only.
+
+Embeddings and probes (embeddings-agent, `scripts/extract_embeddings.py`, `scripts/run_probes.py`):
+- DINOv2 ViT-S/14 (timm `vit_small_patch14_dinov2.lvd142m`, 224 px, CLS, 384-d): 155 img/s on MPS fp16, 6.5 min.
+- CLIP ViT-B/32 (open_clip `laion2b_s34b_b79k`, L2-normalized, 512-d): 188 img/s, 5.4 min.
+- Cache: `data/emb/<backbone>.npy` (float16) + `<backbone>_index.parquet`, row-aligned with `data/images.parquet`
+  (checked by coordinator).
+- MLP probe d→512→256→1, AdamW lr 1e-3 wd 1e-2 (edge of grid), 40 epochs, patience 8. MLP ≫ ridge.
+- **CLIP B/32 beats DINOv2-S** on val and test, so it is the backbone for fine-tuning/fusion
+  (`results/logs/probes_best_backbone.txt`).
+- Note: by_model val is NOT model-disjoint (val shares genmodels with train), so by_model val scores look like
+  by_ad ones; only by_model test measures unseen models.
+
+Trainer (trainer-agent): `src/train.py` + `src/models/` + `configs/`. Smoke-tested on CPU for all 5 model types.
+MPS training throughput (batch 64, 224, fp16): ResNet-18 161 img/s (~4.5 min/epoch), DINOv2-S fine-tune 51 img/s
+(~14 min/epoch). These were measured while the embedding extraction may have been running, so they may be pessimistic.
+
+Coordinator cleanups: auxiliary logs moved to `results/logs/`; dropped the `image_mileage_year_mlp` alias
+(an exact copy of the CLIP row), and both `<backbone>_mileage_year_mlp` rows are in the ladder.
+
+### Takeaways so far
+- Photo only (best: CLIP MLP probe) recovers a lot: 20.5% MAPE vs 82.5% for the mean, but worse than specs
+  (XGBoost 8.9%).
+- Photo + mileage + year (13.2%) gets within ~4 MAPE points of full-spec XGBoost.
+- Unseen car models (by_model) hurt photo models far more (20.5 → 35.3%) than spec models (8.9 → 16.5%).
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

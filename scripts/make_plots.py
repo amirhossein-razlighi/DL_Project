@@ -50,8 +50,11 @@ def family(model):
     if model == "tabular_mlp_frozen" or model in ("mean_baseline",) or model.startswith(
             ("ridge_tabular", "lightgbm_tabular")) or model in ("xgboost_tabular", "xgboost_tabular_id"):
         return FAMILIES[0]
-    if "fusion" in model or "_pca" in model:
+    if "fusion" in model or "_pca" in model or "clip_id" in model or model.startswith("ft_transformer_clip") \
+            or model.startswith("deep_ensemble"):
         return FAMILIES[3]
+    if model.startswith(("tabular_mlp", "ft_transformer_tabular")):
+        return FAMILIES[0]
     return FAMILIES[1]  # probes, fine-tuned backbones, scratch CNN
 
 

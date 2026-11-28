@@ -1,6 +1,7 @@
 """Model factory: build_model(cfg, tab_dim)."""
 from src.models.fusion import FiLMFusion, LateFusion, TabularMLP
 from src.models.image_models import ImageRegressor
+from src.models.late_fusion_plr import LateFusionPLR
 
 
 def build_model(cfg, tab_dim=None, pretrained=None):
@@ -18,6 +19,10 @@ def build_model(cfg, tab_dim=None, pretrained=None):
     if t == "late_fusion":
         return LateFusion(m["backbone"], pre, size, tab_dim, hidden, drop,
                           image_dropout=m.get("image_dropout", 0.0))
+    if t == "late_fusion_plr":  # tab_meta (vocab sizes) is written into the cfg by src/train.py
+        return LateFusionPLR(m["backbone"], pre, size, m["tab_meta"], hidden, drop,
+                             image_dropout=m.get("image_dropout", 0.0), tab_d=m.get("tab_d", 16),
+                             id_drop=m.get("id_drop", 0.4))
     if t == "film_fusion":
         return FiLMFusion(m["backbone"], pre, size, tab_dim, hidden, drop)
     if t == "tabular_mlp":

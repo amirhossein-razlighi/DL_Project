@@ -110,15 +110,15 @@ class DeepFusion(nn.Module):
         if len(self.id_emb):
             if self.training and self.id_drop > 0:
                 xid = xid.clone()
-                drop_g = torch.rand(B) < self.id_drop        # genmodel
-                drop_m = drop_g & (torch.rand(B) < 0.5) | (torch.rand(B) < self.id_drop * 0.25)  # maker (mostly with it)
+                drop_g = torch.rand(B, device=xnum.device) < self.id_drop        # genmodel
+                drop_m = drop_g & (torch.rand(B, device=xnum.device) < 0.5) | (torch.rand(B, device=xnum.device) < self.id_drop * 0.25)  # maker (mostly with it)
                 xid[drop_m, 0] = 0
                 xid[drop_g, 1] = 0
             toks += [e(xid[:, i]).unsqueeze(1) for i, e in enumerate(self.id_emb)]
         if self.use_img:
             z = self.img_proj(img).view(B, self.n_img_tokens, self.d)
             if self.training and self.p_img > 0:
-                z = torch.where((torch.rand(B) < self.p_img).view(B, 1, 1), self.no_img.expand(B, -1, -1), z)
+                z = torch.where((torch.rand(B, device=xnum.device) < self.p_img).view(B, 1, 1), self.no_img.expand(B, -1, -1), z)
             toks.append(z)
         x = torch.cat(toks, 1)
         if self.backbone == "ft":

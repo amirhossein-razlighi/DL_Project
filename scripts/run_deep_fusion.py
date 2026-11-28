@@ -30,6 +30,7 @@ from src.utils import REPO_ROOT, SEED, SPLIT_COLS, set_seed, write_predictions  
 
 PARTS = ["train", "val", "test"]
 EMB_DIR = os.path.join(REPO_ROOT, "data/emb")
+DEVICE = torch.device("cpu")  # set by --device
 HOLDOUT_FRAC = 0.12
 
 
@@ -108,8 +109,9 @@ class Data:
 
 
 def batch_args(R, idx, use_img, use_id):
-    return (R["xnum"][idx], R["xmiss"][idx], R["xcat"][idx], R["xid"][idx] if use_id else None,
+    args = (R["xnum"][idx], R["xmiss"][idx], R["xcat"][idx], R["xid"][idx] if use_id else None,
             R["img"][idx] if use_img else None)
+    return tuple(None if t is None else t.to(DEVICE) for t in args)
 
 
 @torch.no_grad()
@@ -117,7 +119,7 @@ def predict_rows(model, R, use_img, use_id, bs=4096):
     model.eval()
     out = [model(*batch_args(R, torch.arange(i, min(i + bs, len(R["y"]))), use_img, use_id))
            for i in range(0, len(R["y"]), bs)]
-    return torch.cat(out).numpy()
+    return torch.cat(out).cpu().numpy()
 
 
 def ad_pred(data, p, R, z):
@@ -143,7 +145,7 @@ def build_model(data, cfg, use_img, use_id):
         n_layers=cfg["n_layers"], heads=cfg["heads"], ffn_mult=cfg["ffn_mult"], attn_drop=cfg["attn_drop"],
         ffn_drop=cfg["ffn_drop"], resid_drop=cfg["resid_drop"], backbone=cfg["backbone"],
         mlp_width=cfg["mlp_width"], mlp_layers=cfg["mlp_layers"], mlp_drop=cfg["mlp_drop"],
-        id_drop=cfg["id_drop"], p_img=cfg["p_img"], plr_sigma=cfg["plr_sigma"], n_img_tokens=cfg["n_img_tokens"])
+        id_drop=cfg["id_drop"], p_img=cfg["p_img"], plr_sigma=cfg["plr_sigma"], n_img_tokens=cfg["n_img_tokens"]).to(DEVICE)
 
 
 def train_one(data, cfg, use_img, use_id, seed, epochs=None, verbose=True):
@@ -169,7 +171,7 @@ def train_one(data, cfg, use_img, use_id, seed, epochs=None, verbose=True):
             idx = perm[i:i + bs]
             if len(idx) < 2:
                 continue
-            loss = lossf(model(*batch_args(Rtr, idx, use_img, use_id)), Rtr["y"][idx])
+            loss = lossf(model(*batch_args(Rtr, idx, use_img, use_id)), Rtr["y"][idx].to(DEVICE))
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -212,9 +214,12 @@ def main():
     ap.add_argument("--split", default="all")
     ap.add_argument("--only", default=None, help="model name, or deep_ensemble")
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--device", default="cpu", help="cpu | cuda")
     ap.add_argument("--ens-config", default=None, help="deep_ensemble: '<model>:<config name>' (default from yaml)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
+    global DEVICE
+    DEVICE = torch.device(a.device)
     cfgs = yaml.safe_load(open(a.config))
     base = cfgs["base"]
     import tempfile

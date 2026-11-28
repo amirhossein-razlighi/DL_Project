@@ -1,0 +1,10 @@
+# CLIP B16 fine-tuned + PLR tabular branch (PLR d16 numeric emb + categorical emb + identity emb with UNKNOWN dropout
+# -> 3x512 MLP, dropout 0.2), concat -> head. For by_model the trainer holds out 12% of the train genmodels
+# (data.holdout_models, seed 42, same rule as scripts/run_deep_fusion.py) and early-stops on that model-disjoint val.
+model_name: late_fusion_plr_b16
+seed: 42
+model: {type: late_fusion_plr, backbone: "vit_base_patch16_clip_224.laion2b", pretrained: true, head_hidden: 256, dropout: 0.1, image_dropout: 0.1, tab_d: 16, id_drop: 0.4, freeze_backbone_epochs: 0}
+data: {split: by_ad, image_size: 224, batch_size: 128, num_workers: 8, norm: auto, holdout_models: 0.12}
+optim: {lr_head: 1.0e-3, lr_backbone: 1.0e-5, weight_decay: 0.05}
+train: {epochs: 10, patience: 3, amp: true, amp_dtype: bfloat16, grad_clip: 1.0, warmup_steps: 200, loss: huber, huber_beta: 0.1}
+eval: {tta_flip: false}

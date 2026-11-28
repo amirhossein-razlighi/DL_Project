@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader, Dataset
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.utils import REPO_ROOT, get_device, set_seed  # noqa: E402
 
-DEFAULT_EMB_DIR = "data/emb"
+DEFAULT_EMB_DIR = os.path.join(REPO_ROOT, "data", "emb")
 
 
 def build_backbone(name):

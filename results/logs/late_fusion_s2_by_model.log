@@ -1,0 +1,23 @@
+model=late_fusion_s2 split=by_model device=cuda results_dir=results
+model type=late_fusion kind=both params=87.7M tab_dim=67
+train rows=46075 val rows=8120 test rows=6332
+
+
+                                                                         
+epoch 1: train_loss=0.1488 val_mae_log=0.1324 val_mape=12.4% lr=9.61e-04 (31s)
+
+                                                                         
+epoch 2: train_loss=0.0893 val_mae_log=0.1060 val_mape=10.7% lr=7.33e-04 (30s)
+
+                                                                         
+epoch 3: train_loss=0.0791 val_mae_log=0.0965 val_mape=9.6% lr=4.01e-04 (31s)
+
+                                                                         
+epoch 4: train_loss=0.0694 val_mae_log=0.0896 val_mape=9.2% lr=1.13e-04 (31s)
+
+                                                                         
+epoch 5: train_loss=0.0636 val_mae_log=0.0880 val_mape=8.9% lr=0.00e+00 (31s)
+loaded best checkpoint (epoch 5, val_mae_log=0.0880)
+val: n=7398 mae_log=0.0876 rmse_log=0.1311 r2=0.974 mae_gbp=1472 mape=8.9% medape=6.2%  -> results/val/late_fusion_s2_by_model.csv
+test: n=5826 mae_log=0.1271 rmse_log=0.1803 r2=0.944 mae_gbp=2024 mape=13.1% medape=9.4%  -> results/late_fusion_s2_by_model.csv
+WALL_SECONDS=176

@@ -1,0 +1,22 @@
+model=clip_b32_finetune split=by_ad device=mps results_dir=results
+model type=timm_backbone kind=image params=87.7M tab_dim=65
+train rows=42402 val rows=9062 test rows=9063
+
+
+                                                                         
+epoch 1: train_loss=0.2503 val_mae_log=0.2391 val_mape=24.2% lr=9.65e-04 (599s)
+
+                                                                         
+epoch 2: train_loss=0.1802 val_mae_log=0.2136 val_mape=24.2% lr=7.41e-04 (538s)
+
+                                                                         
+epoch 3: train_loss=0.1511 val_mae_log=0.1907 val_mape=20.7% lr=4.06e-04 (543s)
+
+                                                                         
+epoch 4: train_loss=0.1274 val_mae_log=0.1766 val_mape=18.6% lr=1.15e-04 (525s)
+
+                                                                         
+epoch 5: train_loss=0.1123 val_mae_log=0.1742 val_mape=18.1% lr=0.00e+00 (509s)
+loaded best checkpoint (epoch 5, val_mae_log=0.1742)
+val: n=8272 mae_log=0.1723 rmse_log=0.2352 r2=0.916 mae_gbp=2830 mape=17.9% medape=13.0%  -> results/val/clip_b32_finetune_by_ad.csv
+test: n=8272 mae_log=0.1719 rmse_log=0.2348 r2=0.919 mae_gbp=2810 mape=17.9% medape=12.9%  -> results/clip_b32_finetune_by_ad.csv

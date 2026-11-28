@@ -291,6 +291,28 @@ Every deep row beats XGBoost on both splits. Files: `results/logs/deep_vs_xgb_bo
   The internal val has only ~70 genmodels, so it is a noisy guide for unseen-model performance. Both ensembles are
   in the table; the headline choice must not be made on test.
 
+## Stage 4f: bigger CLIP backbones end to end (2026-11-28, rorqual H100, block B part 2 + block C)
+All single seed, 10 epochs, bf16, lr_backbone 1e-5. Test MAPE:
+| model | by_ad | by_model |
+|---|---:|---:|
+| clip_b32_finetune (photo only) | 17.9 | 30.0 |
+| clip_b16_finetune (photo only) | 16.2 | 29.4 |
+| clip_l14_finetune (photo only) | 15.0 | 27.1 |
+| late_fusion (B/32 + plain tabular MLP) | 9.4 | 12.6 (4 seeds 12.6–13.1) |
+| late_fusion_b16 | 8.8 | 13.2 |
+| late_fusion_l14 | 8.3 | 12.47 |
+| late_fusion_plr_b16 (B/16 + PLR tabular + identity) | 8.4 | 12.55 |
+| late_fusion_plr_l14 | 8.05 | 12.7 |
+| deep_ensemble (headline, frozen B/32) | 8.06 | 12.50 |
+| deep_ensemble_l14 (ablation, frozen L/14) | 7.86 | 13.31 |
+Findings: (1) photo-only error falls with backbone scale on both splits, but unseen-model photo-only stays far
+behind specs (27–30% vs 16.5% for XGBoost). (2) On seen models, a bigger tower and the PLR tabular branch both help
+the fine-tuned fusion (9.4 → 8.05). (3) On unseen models every photo + specs deep model lands at 12.5–13.3%, all
+below XGB + CLIP PCA (13.56); scale doesn't move it, so the gain comes from fusing photo with specs rather than
+from a bigger photo encoder. late_fusion_l14 vs xgboost_tabular_clip_pca, by_model: −0.0091 [−0.0123, −0.0058].
+Many epochs peaked at 10/10, so the end-to-end models may be slightly undertrained. Infra: rorqual /home hit its
+50 GB quota; checkpoints now live on /scratch (symlinked). Trainer logs are now repo-relative.
+
 ## TODO before submission
 - Scrub cluster home paths (contain the cluster username) from rorqual logs in `results/logs/` (`/home/<user>/...` → repo-relative).
 

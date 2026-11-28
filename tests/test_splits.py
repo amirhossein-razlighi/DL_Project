@@ -45,6 +45,29 @@ def test_by_model_no_leak():
     assert abs(frac - 0.12) <= 0.02, frac
 
 
+def test_no_identical_photo_across_splits():
+    _, images, splits = _load()
+    m = images.merge(splits, on="adv_id")
+    for col in ["split_by_ad", "split_by_model"]:
+        n_splits = m.groupby("md5")[col].nunique()
+        assert (n_splits == 1).all(), f"{col}: {(n_splits > 1).sum()} identical photos span splits"
+    gid = images["adv_id"].str.split("$$", regex=False).str[0]
+    assert (gid.groupby(images["md5"]).nunique() == 1).all(), "placeholder photo across car models"
+
+
+SPLITS_FINGERPRINT = "9796e3a12a3522d44d68109daf15b58e"  # md5 of the official full-data splits
+
+
+def test_fingerprint():
+    """On the full data, everyone must have the exact same splits (see NOTES.md)."""
+    import hashlib
+    _, _, splits = _load()
+    if len(splits) < 50_000:
+        return  # smoke data
+    fp = hashlib.md5(splits.sort_values("adv_id").to_csv(index=False).encode()).hexdigest()
+    assert fp == SPLITS_FINGERPRINT, f"splits differ from the official ones: {fp}"
+
+
 def test_prices():
     ads, _, _ = _load()
     assert np.isfinite(ads["log_price"]).all()

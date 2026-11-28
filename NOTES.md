@@ -54,8 +54,50 @@ Join check (Phase 0):
 - **Join rate image → ad: 100%.** Maker matches 99.997%, reg year 99.99%, colour 91.5% (table colour often missing).
 - Ads with a front image: 56,249; with a price: 55,733; 717 Genmodel_IDs; 63 makers.
 
+## Stage 1: clean data and splits (2026-11-28)
+Built by `uv run python scripts/build_splits.py` (≈1 min, mostly hashing images). Cleaning funnel:
+| step | ads |
+|---|---|
+| ads in table | 268,255 |
+| with ≥1 front image (after dropping placeholder photos) | 56,200 |
+| with a valid price | 55,688 |
+| price within 0.5–99.5 pct (**£995 – £135,000**) | **55,147** |
+
+Final: **55,147 ads, 60,527 images, 62 makers, 681 genmodels.**
+
+| split | train | val | test |
+|---|---|---|---|
+| `split_by_ad` ads / images / genmodels | 38,603 / 42,402 / 633 | 8,272 / 9,062 / 505 | 8,272 / 9,063 / 501 |
+| `split_by_model` ads / images / genmodels | 41,923 / 46,075 / 585 | 7,398 / 8,120 / 441 | 5,826 / 6,332 / **82** |
+
+Tabular features (`src/data/features.py`), missing %:
+- numeric: age 0, reg_year 0, adv_year 0, runned_miles 0.2, engin_size 1.2, engine_power 7.7, annual_tax 12.7,
+  average_mpg 11.8, top_speed 12.8, seat_num 1.6, door_num 1.5, wheelbase/height/width/length 3.3
+- categorical: bodytype 0.2, gearbox 0.0, fuel_type 0.1, color 8.5
+- identity (opt-in only): maker, genmodel_id
+- `TabularPreprocessor`: median impute + standardize, `<col>_missing` flags where train missing > 2%, one-hot
+  categoricals (NaN → Unknown, <20 train ads → Other). Fit on train only. 65 dims with the by_ad train fit.
+
+Mean-price floor (train mean of log price, a dry run that isn't saved to results/): by_ad MAPE 79.2%, MAE £10.3k;
+by_model MAPE 84.7%. Evaluator works end to end on real ids.
+
+### Leakage found and fixed: identical photos across ads
+MD5 hashing showed 283 photo files shared by 652 ads. 121 of them crossed train/val/test in the first split.
+- Mostly relisted cars (median price difference within a group ≈ £400), so an image model could memorize them.
+- 16 files appear under different car models (e.g. one photo filed under Audi, BMW and Land Rover). These are
+  placeholders, so the 140 images were dropped.
+- Splits are now made over **photo groups** (union-find over shared MD5s). `tests/test_splits.py` asserts that
+  no identical photo spans two splits.
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
+- 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of
+  signal). It may be added later as one clearly labelled extra XGBoost row.
+- 2026-11-28: Price outlier cutoffs are computed on all ads with images before splitting (a label-only filter,
+  the same for every model).
+- 2026-11-28: `adv_year` and `age` are features (time-of-sale signal). Maker/genmodel are NOT default features:
+  the photo should have to find the model itself. Baselines may report a "+ identity" variant.
+- 2026-11-28: Splits grouped by identical photo; placeholder photos dropped. Fingerprint in CONTRACTS.md.
 
 ## Results log
 (empty)

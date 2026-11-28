@@ -52,7 +52,8 @@ Source: `results/tables/main_table.md`. Best value per column in bold.
 | clip_b16_finetune | 2,483 | 16.2 | 4,547 | 0.157 | 8,272 | 4,303 | 29.4 | 8,123 | 0.276 | 5,826 |
 | clip_l14_finetune | 2,284 | 15.0 | 4,325 | 0.146 | 8,272 | 3,988 | 27.1 | 7,832 | 0.262 | 5,826 |
 | late_fusion_b16 | 1,413 | 8.8 | 2,958 | 0.086 | 8,272 | 2,067 | 13.2 | 4,753 | 0.128 | 5,826 |
-| late_fusion_l14 | 1,324 | 8.3 | 2,824 | 0.081 | 8,272 | 2,014 | **12.5** | 4,758 | 0.123 | 5,826 |
+| late_fusion_l14 | 1,324 | 8.3 | 2,824 | 0.081 | 8,272 | 2,014 | 12.5 | 4,758 | 0.123 | 5,826 |
+| late_fusion_l14_lld | 1,299 | 8.2 | 2,755 | 0.081 | 8,272 | 2,031 | **12.4** | 4,914 | 0.124 | 5,826 |
 
 Figures: `results/figures/summary_ladder.png`, `summary_seen_vs_unseen.png`.
 
@@ -63,7 +64,7 @@ Figures: `results/figures/summary_ladder.png`, `summary_seen_vs_unseen.png`.
 - Best image + mileage/year model by_ad: clip_b32_mileage_year_mlp (MAPE 13.2%) vs xgboost_tabular (8.9%).
 - Best image + mileage/year model by_model: clip_b32_mileage_year_mlp (MAPE 25.4%) vs xgboost_tabular (16.5%).
 - Lowest test MAPE by_ad: deep_ensemble_l14 (7.9%); xgboost_tabular: 8.9%.
-- Lowest test MAPE by_model: late_fusion_l14 (12.5%); xgboost_tabular: 16.5%.
+- Lowest test MAPE by_model: late_fusion_l14_lld (12.4%); xgboost_tabular: 16.5%.
 - Degradation from by_ad to by_model (MAPE points): clip_l14_finetune +12.1, xgboost_tabular +7.6.
 - Photo added value by_ad: 1 of 3 comparisons show a significant MAE log reduction, 1 a significant increase (95% bootstrap CI).
 

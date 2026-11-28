@@ -202,6 +202,30 @@ Plan (work in progress: `src/models/tabular_deep.py`, `scripts/run_deep_fusion.p
 5. If the new tabular branch wins, swap it into the end-to-end `late_fusion` (fine-tuned CLIP) for a final GPU run.
 Run on CPU while the GPU queue runs. Don't import torch and xgboost in the same process (OpenMP segfault on macOS).
 
+## Stage 4: deep tabular fusion (2026-11-28, CPU; partial, stopped early to cool the Mac)
+`scripts/run_deep_fusion.py` + `src/models/tabular_deep.py` + `configs/deep_fusion.yaml`. Smoke: `uv run python
+scripts/run_deep_fusion.py --smoke`. Inputs: PLR/PLE numeric embeddings + categorical embeddings (+ frozen CLIP
+B/32 embedding) (+ maker/genmodel identity embeddings with identity dropout to an UNKNOWN slot; vocabularies from
+train only, so unseen genmodels map to UNKNOWN). by_model settings selected and early-stopped on an INTERNAL
+model-disjoint val (12% of by_model train genmodels held out), never on test.
+
+| model (best val config) | by_ad val MAE log | by_ad test MAPE | by_model internal val | by_model test MAPE |
+|---|---:|---:|---:|---:|
+| xgboost_tabular (reference) | ~0.086 | 8.94 | | 16.50 |
+| xgboost_tabular_clip_pca (reference) | | 9.05 | | 13.56 |
+| tabular_mlp_plr (PLE d8, w512, huber) | 0.0919 | 9.48 | 0.1850 | 17.86 |
+| ft_transformer_tabular (PLE d64, lr 1e-3) | 0.0970 | 12.33 | | |
+| **mlp_plr_clip_id** (PLR d16, w512, id_drop 0.4) | **0.0827** | **8.48** | **0.1262** | **13.58** |
+
+Paired bootstrap of test MAE log, deep − XGB, 2000 resamples (`scripts/deep_vs_xgb_bootstrap.py`,
+`results/logs/deep_vs_xgb_bootstrap.csv`):
+- by_ad vs xgboost_tabular: −0.0036 [−0.0052, −0.0019]: **deep significantly better** (MAPE −0.46 pts).
+- by_model vs xgboost_tabular: −0.0306 [−0.0339, −0.0276]: deep much better.
+- by_model vs xgboost_tabular_clip_pca: −0.0022 [−0.0047, +0.0002]: a tie (MAPE +0.02 pts, n.s.).
+So the first deep model to beat XGBoost on by_ad is the PLR MLP + frozen CLIP + identity tokens. On by_model it
+ties the best XGBoost. FT-Transformer runs (clip, clip_id, by_model) and the 5-seed deep ensemble were not finished;
+they move to the rorqual H100.
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

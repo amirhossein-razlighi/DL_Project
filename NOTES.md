@@ -138,6 +138,41 @@ Coordinator cleanups: auxiliary logs moved to `results/logs/`; dropped the `imag
 - Photo + mileage + year (13.2%) gets within ~4 MAPE points of full-spec XGBoost.
 - Unseen car models (by_model) hurt photo models far more (20.5 → 35.3%) than spec models (8.9 → 16.5%).
 
+## Stage 3a: does the photo add beyond specs? (frozen features, CPU; 2026-11-28)
+frozen-fusion-agent: `scripts/run_frozen_fusion.py`, `scripts/photo_added_value.py`. PCA and the preprocessor
+are fit on train ads only. Test metrics:
+
+| model | by_ad MAE £ | by_ad MAPE | by_model MAE £ | by_model MAPE |
+|---|---:|---:|---:|---:|
+| xgboost_tabular | 1,353 | 8.9 | 2,410 | 16.5 |
+| xgboost_tabular_clip_pca (+32 PCA comps of CLIP) | 1,411 | 9.0 | **1,922** | **13.6** |
+| xgboost_tabular_dinov2_pca | 1,455 | 9.5 | 2,225 | 14.9 |
+| tabular_mlp_frozen (control) | 2,148 | 13.3 | 2,230 | 15.5 |
+| clip_b32_frozen_fusion_mlp | 1,506 | 9.4 | 2,143 | 13.9 |
+
+Paired difference in test MAE log (without photo − with photo; positive = photo helps), bootstrap 95% CI over test
+ads (`results/logs/photo_added_value.csv`; coordinator re-computed the XGBoost rows independently and they match):
+
+| comparison | by_ad | by_model |
+|---|---|---|
+| XGB + CLIP PCA vs XGB | −0.0013 [−0.0027, +0.0001], n.s. | **+0.0285 [0.0262, 0.0309]** |
+| XGB + DINOv2 PCA vs XGB | −0.0050 [−0.0064, −0.0036], worse | +0.0151 [0.0132, 0.0174] |
+| CLIP fusion MLP vs tabular MLP | +0.0355 [0.0329, 0.0381] | +0.0139 [0.0103, 0.0179] |
+
+**Main finding:** when the car model was seen in training, the specs already contain what the photo knows (photo
+adds nothing to XGBoost). For **unseen car models**, the photo adds real information (XGBoost MAPE 16.5% → 13.6%):
+it tells the model what kind of car it is, which the specs only partly encode.
+Caveats: the tabular MLP control is undertrained (never early-stopped, lr at grid edge), so the MLP-family gain
+is an upper bound; the XGBoost comparison is the clean one. Single seed; one draw of held-out models.
+Quirk: torch + xgboost in one process segfaults on macOS (OpenMP), so the script runs them as two subprocesses.
+
+Error analysis (explain-agent, `scripts/error_analysis.py`, figures `results/figures/error_*`, `helped_hurt_*`):
+- XGBoost beats photo + mileage + year in every price bucket; the gap is widest for expensive cars
+  (≥£40k: 7.6% vs 14.4% by_ad).
+- Cheap / old / high-mileage cars are hardest for all models (<£5k by_ad: XGB 18.8%, photo-only probe 44.2%).
+- The photo model fails worst on expensive unseen models (by_model ≥£40k: 39.7% vs 17.3% for XGB).
+- Grad-CAM tool (`scripts/run_gradcam.py`) is ready. The real figures wait for fine-tuned checkpoints.
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

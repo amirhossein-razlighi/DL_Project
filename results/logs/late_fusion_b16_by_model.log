@@ -1,0 +1,38 @@
+model=late_fusion_b16 split=by_model device=cuda results_dir=results
+model type=late_fusion kind=both params=86.1M tab_dim=67
+train rows=46075 val rows=8120 test rows=6332
+
+
+                                                                          
+epoch 1: train_loss=0.1603 val_mae_log=0.1605 val_mape=14.5% lr=9.95e-04 (30s)
+
+                                                                          
+epoch 2: train_loss=0.0844 val_mae_log=0.1076 val_mape=11.4% lr=9.43e-04 (29s)
+
+                                                                          
+epoch 3: train_loss=0.0754 val_mae_log=0.0965 val_mape=10.0% lr=8.44e-04 (29s)
+
+                                                                          
+epoch 4: train_loss=0.0698 val_mae_log=0.0972 val_mape=9.8% lr=7.06e-04 (29s)
+
+                                                                          
+epoch 5: train_loss=0.0668 val_mae_log=0.0939 val_mape=9.5% lr=5.46e-04 (29s)
+
+                                                                          
+epoch 6: train_loss=0.0619 val_mae_log=0.0926 val_mape=9.6% lr=3.81e-04 (29s)
+
+                                                                          
+epoch 7: train_loss=0.0575 val_mae_log=0.0875 val_mape=8.8% lr=2.29e-04 (29s)
+
+                                                                          
+epoch 8: train_loss=0.0539 val_mae_log=0.0843 val_mape=8.5% lr=1.07e-04 (29s)
+
+                                                                          
+epoch 9: train_loss=0.0521 val_mae_log=0.0831 val_mape=8.4% lr=2.74e-05 (29s)
+
+                                                                           
+epoch 10: train_loss=0.0501 val_mae_log=0.0830 val_mape=8.4% lr=0.00e+00 (29s)
+loaded best checkpoint (epoch 10, val_mae_log=0.0830)
+val: n=7398 mae_log=0.0830 rmse_log=0.1233 r2=0.977 mae_gbp=1366 mape=8.4% medape=5.8%  -> results/val/late_fusion_b16_by_model.csv
+test: n=5826 mae_log=0.1280 rmse_log=0.1837 r2=0.942 mae_gbp=2067 mape=13.2% medape=9.3%  -> results/late_fusion_b16_by_model.csv
+WALL_SECONDS=312

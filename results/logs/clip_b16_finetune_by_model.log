@@ -1,0 +1,38 @@
+model=clip_b16_finetune split=by_model device=cuda results_dir=results
+model type=timm_backbone kind=image params=86.0M tab_dim=67
+train rows=46075 val rows=8120 test rows=6332
+
+
+                                                                          
+epoch 1: train_loss=0.2289 val_mae_log=0.2325 val_mape=21.3% lr=9.95e-04 (29s)
+
+                                                                          
+epoch 2: train_loss=0.1555 val_mae_log=0.1811 val_mape=18.8% lr=9.43e-04 (28s)
+
+                                                                          
+epoch 3: train_loss=0.1350 val_mae_log=0.1913 val_mape=17.9% lr=8.44e-04 (28s)
+
+                                                                          
+epoch 4: train_loss=0.1232 val_mae_log=0.1712 val_mape=18.2% lr=7.06e-04 (28s)
+
+                                                                          
+epoch 5: train_loss=0.1109 val_mae_log=0.1641 val_mape=17.6% lr=5.46e-04 (28s)
+
+                                                                          
+epoch 6: train_loss=0.1016 val_mae_log=0.1580 val_mape=16.0% lr=3.81e-04 (28s)
+
+                                                                          
+epoch 7: train_loss=0.0920 val_mae_log=0.1572 val_mape=16.7% lr=2.29e-04 (28s)
+
+                                                                          
+epoch 8: train_loss=0.0843 val_mae_log=0.1552 val_mape=16.4% lr=1.07e-04 (28s)
+
+                                                                          
+epoch 9: train_loss=0.0792 val_mae_log=0.1542 val_mape=15.7% lr=2.74e-05 (29s)
+
+                                                                           
+epoch 10: train_loss=0.0762 val_mae_log=0.1536 val_mape=15.9% lr=0.00e+00 (28s)
+loaded best checkpoint (epoch 10, val_mae_log=0.1536)
+val: n=7398 mae_log=0.1536 rmse_log=0.2117 r2=0.932 mae_gbp=2443 mape=15.9% medape=11.3%  -> results/val/clip_b16_finetune_by_model.csv
+test: n=5826 mae_log=0.2759 rmse_log=0.3527 r2=0.785 mae_gbp=4303 mape=29.4% medape=23.4%  -> results/clip_b16_finetune_by_model.csv
+WALL_SECONDS=303

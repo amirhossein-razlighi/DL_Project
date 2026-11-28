@@ -1,0 +1,38 @@
+model=clip_b16_finetune split=by_ad device=cuda results_dir=results
+model type=timm_backbone kind=image params=86.0M tab_dim=65
+train rows=42402 val rows=9062 test rows=9063
+
+
+                                                                          
+epoch 1: train_loss=0.2343 val_mae_log=0.2103 val_mape=22.4% lr=9.96e-04 (28s)
+
+                                                                          
+epoch 2: train_loss=0.1593 val_mae_log=0.1954 val_mape=21.7% lr=9.47e-04 (27s)
+
+                                                                          
+epoch 3: train_loss=0.1368 val_mae_log=0.1810 val_mape=18.9% lr=8.48e-04 (27s)
+
+                                                                          
+epoch 4: train_loss=0.1223 val_mae_log=0.1700 val_mape=18.0% lr=7.11e-04 (27s)
+
+                                                                          
+epoch 5: train_loss=0.1116 val_mae_log=0.1693 val_mape=16.8% lr=5.50e-04 (27s)
+
+                                                                          
+epoch 6: train_loss=0.1002 val_mae_log=0.1630 val_mape=16.5% lr=3.84e-04 (27s)
+
+                                                                          
+epoch 7: train_loss=0.0919 val_mae_log=0.1610 val_mape=16.7% lr=2.31e-04 (27s)
+
+                                                                          
+epoch 8: train_loss=0.0835 val_mae_log=0.1576 val_mape=16.2% lr=1.08e-04 (27s)
+
+                                                                          
+epoch 9: train_loss=0.0773 val_mae_log=0.1575 val_mape=16.2% lr=2.77e-05 (27s)
+
+                                                                           
+epoch 10: train_loss=0.0746 val_mae_log=0.1571 val_mape=16.1% lr=0.00e+00 (27s)
+loaded best checkpoint (epoch 10, val_mae_log=0.1571)
+val: n=8272 mae_log=0.1571 rmse_log=0.2135 r2=0.931 mae_gbp=2504 mape=16.1% medape=11.7%  -> results/val/clip_b16_finetune_by_ad.csv
+test: n=8272 mae_log=0.1566 rmse_log=0.2142 r2=0.932 mae_gbp=2483 mape=16.2% medape=11.9%  -> results/clip_b16_finetune_by_ad.csv
+WALL_SECONDS=293

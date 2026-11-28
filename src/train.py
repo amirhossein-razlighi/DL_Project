@@ -35,7 +35,7 @@ DEFAULTS = {
     "seed": 42,
     "model": {"type": "resnet18", "backbone": "resnet18", "pretrained": False, "head_hidden": 256,
               "dropout": 0.1, "image_dropout": 0.0, "freeze_backbone_epochs": 0},
-    "data": {"split": "by_ad", "image_size": 224, "batch_size": 64, "num_workers": 4},
+    "data": {"split": "by_ad", "image_size": 224, "batch_size": 64, "num_workers": 4, "norm": "imagenet"},
     "optim": {"lr_head": 1e-3, "lr_backbone": 1e-3, "weight_decay": 0.05},
     "train": {"epochs": 15, "patience": 4, "amp": True, "amp_dtype": "float16", "grad_clip": 1.0,
               "warmup_steps": 200, "loss": "huber", "huber_beta": 0.1, "max_train_ads": None,
@@ -102,6 +102,10 @@ def make_dataset(kind, split_col, part, cfg, preprocessor, train):
     if kind == "tab":
         return TabularDataset(split_col, part, preprocessor)
     tf = get_default_transforms(train, size)
+    if cfg["data"].get("norm", "imagenet") == "clip":  # swap the Normalize step for CLIP stats
+        import torchvision.transforms as T
+        norm = T.Normalize((0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711))
+        tf = T.Compose([x for x in tf.transforms if not isinstance(x, T.Normalize)] + [norm])
     if kind == "image":
         return ImageDataset(split_col, part, tf)
     return ImageTabularDataset(split_col, part, tf, preprocessor)

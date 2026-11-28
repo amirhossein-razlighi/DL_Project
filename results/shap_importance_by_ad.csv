@@ -1,0 +1,20 @@
+feature,mean_abs_shap,model
+Engine power,0.24527921,xgboost_tabular
+Car age,0.16790114,xgboost_tabular
+Mileage,0.14777711,xgboost_tabular
+Gearbox,0.11265244,xgboost_tabular
+Body type,0.09453698,xgboost_tabular
+Engine size,0.0781032,xgboost_tabular
+Registration year,0.0557342,xgboost_tabular
+Length,0.0509321,xgboost_tabular
+Height,0.03836776,xgboost_tabular
+Wheelbase,0.0367151,xgboost_tabular
+Width,0.034295127,xgboost_tabular
+Top speed,0.02446227,xgboost_tabular
+Average mpg,0.012781812,xgboost_tabular
+Colour,0.010732992,xgboost_tabular
+Fuel type,0.010516786,xgboost_tabular
+Annual tax,0.009764906,xgboost_tabular
+Seats,0.009576074,xgboost_tabular
+Doors,0.0044944324,xgboost_tabular
+Advert year,0.0014949017,xgboost_tabular

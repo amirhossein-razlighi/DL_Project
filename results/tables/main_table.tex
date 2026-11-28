@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Model & \multicolumn{5}{c}{by\_ad} & \multicolumn{5}{c}{by\_model} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+ & MAE \pounds{} & MAPE \% & RMSE \pounds{} & MAE log & n & MAE \pounds{} & MAPE \% & RMSE \pounds{} & MAE log & n \\
+\midrule
+mean\_baseline & 10,328 & 82.5 & 17,783 & 0.643 & 8,272 & 8,385 & 84.6 & 13,902 & 0.598 & 5,826 \\
+ridge\_tabular & 3,465 & 18.8 & 7,594 & 0.180 & 8,272 & 3,203 & 19.7 & 7,907 & 0.179 & 5,826 \\
+xgboost\_tabular & 1,353 & \textbf{8.9} & \textbf{2,928} & 0.087 & 8,272 & 2,410 & 16.5 & \textbf{4,834} & 0.161 & 5,826 \\
+lightgbm\_tabular & 1,389 & 9.1 & 3,136 & 0.088 & 8,272 & \textbf{2,397} & \textbf{16.2} & 4,959 & \textbf{0.158} & 5,826 \\
+xgboost\_tabular\_id & \textbf{1,337} & 8.9 & 3,252 & \textbf{0.086} & 8,272 & 5,356 & 36.6 & 10,818 & 0.344 & 5,826 \\
+\bottomrule
+\end{tabular}

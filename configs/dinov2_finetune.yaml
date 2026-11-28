@@ -1,0 +1,8 @@
+# DINOv2 ViT-S/14 fine-tuned, image only. Lower LR for the backbone than for the head.
+model_name: dinov2_s_finetune
+seed: 42
+model: {type: timm_backbone, backbone: "vit_small_patch14_dinov2.lvd142m", pretrained: true, head_hidden: 256, dropout: 0.1, freeze_backbone_epochs: 0}
+data: {split: by_ad, image_size: 224, batch_size: 64, num_workers: 4}
+optim: {lr_head: 1.0e-3, lr_backbone: 2.0e-5, weight_decay: 0.05}
+train: {epochs: 8, patience: 3, amp: true, amp_dtype: float16, grad_clip: 1.0, warmup_steps: 200, loss: huber, huber_beta: 0.1}
+eval: {tta_flip: false}

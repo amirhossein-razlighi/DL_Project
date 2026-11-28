@@ -1,0 +1,4 @@
+# Tiny config for `--smoke` runs. Change the model with --override model.type=... model_name=...
+model_name: smoke_resnet18
+model: {type: resnet18, backbone: resnet18, pretrained: false}
+train: {amp: false}

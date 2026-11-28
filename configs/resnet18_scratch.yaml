@@ -1,0 +1,8 @@
+# ResNet-18 from scratch, image only.
+model_name: resnet18_scratch
+seed: 42
+model: {type: resnet18, backbone: resnet18, pretrained: false, head_hidden: 0, dropout: 0.0}
+data: {split: by_ad, image_size: 224, batch_size: 64, num_workers: 4}
+optim: {lr_head: 1.0e-3, lr_backbone: 1.0e-3, weight_decay: 0.05}
+train: {epochs: 15, patience: 4, amp: true, amp_dtype: float16, grad_clip: 1.0, warmup_steps: 200, loss: huber, huber_beta: 0.1}
+eval: {tta_flip: false}

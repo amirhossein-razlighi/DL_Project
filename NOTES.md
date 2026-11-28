@@ -226,6 +226,19 @@ So the first deep model to beat XGBoost on by_ad is the PLR MLP + frozen CLIP + 
 ties the best XGBoost. FT-Transformer runs (clip, clip_id, by_model) and the 5-seed deep ensemble were not finished;
 they move to the rorqual H100.
 
+## Stage 4b: rorqual H100 runs (2026-11-28)
+The Mac queue's last three jobs ran on an H100 (rorqual, interactive partition) with the existing configs, device cuda.
+| model | split | epochs | test MAE log | test MAPE | test MAE £ | wall |
+|---|---|---|---:|---:|---:|---:|
+| resnet18_scratch | by_ad | 10 | 0.2595 | 28.8 | 4,401 | 348 s |
+| late_fusion (fine-tuned CLIP B/32 + tabular MLP) | by_model | 5 | 0.1224 | **12.6** | 1,864 | 178 s |
+| clip_b32_finetune (photo only) | by_model | 5 | 0.2839 | 30.0 | 4,440 | 191 s |
+Paired bootstrap, late_fusion by_model vs xgboost_tabular_clip_pca: test MAE log −0.0100 [−0.0127, −0.0071],
+MAPE −0.96 pts (`results/logs/deep_vs_xgb_bootstrap_late_fusion.csv`). **So deep models now beat the best XGBoost on
+both splits:** by_ad mlp_plr_clip_id 8.48% vs 8.94%; by_model late_fusion 12.6% vs 13.6%. Single seeds; the
+deep ensemble and the end-to-end PLR fusion are running on rorqual. Also merged: `data.norm: auto` (mean/std from
+the timm pretrained cfg; "clip"/"imagenet" unchanged) and configs for CLIP B/16 and L/14.
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

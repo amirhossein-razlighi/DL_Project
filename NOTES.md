@@ -173,6 +173,35 @@ Error analysis (explain-agent, `scripts/error_analysis.py`, figures `results/fig
 - The photo model fails worst on expensive unseen models (by_model ≥£40k: 39.7% vs 17.3% for XGB).
 - Grad-CAM tool (`scripts/run_gradcam.py`) is ready. The real figures wait for fine-tuned checkpoints.
 
+## Stage 3b and 4 so far (2026-11-28, 14:40)
+- `late_fusion` by_ad (fine-tuned CLIP ViT-B/32 at lr 1e-5 + tabular MLP 65→128→128, image dropout 0.1,
+  concat → 256 → 1, 5 epochs, ~9 min/epoch on MPS): **test MAPE 9.4%, MAE £1,553, MAE log 0.092**
+  (val MAE log 0.094 at epoch 4). Still behind XGBoost (8.9%). Checkpoint: `checkpoints/late_fusion_by_ad/best.pt`.
+- Demo merged (`demo/app.py`, `scripts/train_demo_probes.py`). The retrained heads reproduce the logged val
+  scores exactly (0.1917 / 0.1305). Heads are in `checkpoints/demo/`. The Grad-CAM overlay needs a fine-tuned
+  image-only checkpoint (`checkpoints/clip_b32_finetune_by_ad/best.pt`), which doesn't exist yet.
+- Report tooling merged: `scripts/make_plots.py` → `results/figures/data_*`, `summary_*`, `report/results_summary.md`.
+- **NOT yet run** (stopped for the session handoff): `clip_b32_finetune` by_ad + by_model, `resnet18_scratch`
+  by_ad, `late_fusion` by_model. Run all with `bash scripts/run_gpu_queue.sh` (~4 h, one job at a time).
+
+## OPEN PRIORITY: a deep model must be the best model (user requirement)
+The user insists the headline model be a deep network, not a tree model (XGBoost stays in the table only as
+the baseline to beat). Current gap (test MAPE): XGBoost 8.9% by_ad / XGB + CLIP PCA 13.6% by_model, against the
+best deep models: frozen fusion MLP 9.4% / 13.9%, late fusion 9.4% by_ad.
+Diagnosis: the deep models' tabular branch is weak (plain MLP on one-hot/standardized: 13.3% vs XGB 8.9%).
+Plan (work in progress: `src/models/tabular_deep.py`, `scripts/run_deep_fusion.py`, `configs/deep_fusion.yaml`;
+**the code is UNTESTED end to end and was copied from a stopped agent**):
+1. `tabular_mlp_plr`: numeric PLR/PLE embeddings + categorical embeddings → MLP. Early sign: val MAE log ≈ 0.100
+   at epoch 25 and still improving (plain MLP 0.127, XGB 0.086); log in
+   `results/logs/deep_fusion_wip_by_ad_tabular_mlp_plr.log`.
+2. `ft_transformer_tabular`, then `ft_transformer_clip` (CLIP embedding as an extra token).
+3. `ft_transformer_clip_id`: + maker/genmodel identity tokens with identity dropout (UNKNOWN token), so the
+   photo stands in for identity on unseen models. Select by_model settings on an INTERNAL model-disjoint val
+   carved out of the by_model train set (by_model val is not model-disjoint).
+4. `deep_ensemble`: 5 seeds of the best config. Then a paired bootstrap vs xgboost_tabular / xgboost_tabular_clip_pca.
+5. If the new tabular branch wins, swap it into the end-to-end `late_fusion` (fine-tuned CLIP) for a final GPU run.
+Run on CPU while the GPU queue runs. Don't import torch and xgboost in the same process (OpenMP segfault on macOS).
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

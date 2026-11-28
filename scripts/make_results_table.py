@@ -20,7 +20,7 @@ LADDER = ["mean_baseline", "ridge_tabular", "xgboost_tabular", "lightgbm_tabular
           "clip_b32_probe_ridge", "clip_b32_probe_mlp", "dinov2_s_probe_ridge", "dinov2_s_probe_mlp",
           "clip_b32_finetune", "dinov2_finetune", "clip_b32_mileage_year_mlp", "dinov2_s_mileage_year_mlp",
           "clip_b32_frozen_fusion_mlp", "xgboost_tabular_clip_pca", "xgboost_tabular_dinov2_pca",
-          "late_fusion", "film_fusion"]
+          "tabular_mlp_plr", "ft_transformer_tabular", "ft_transformer_clip", "ft_transformer_clip_id", "mlp_plr_clip_id", "deep_ensemble", "late_fusion", "film_fusion"]
 
 SPLITS = ["by_ad", "by_model"]
 # (metric key, header, formatter)

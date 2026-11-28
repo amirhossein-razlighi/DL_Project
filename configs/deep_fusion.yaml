@@ -1,0 +1,40 @@
+# Settings for scripts/run_deep_fusion.py. Selection on val only (by_model: internal model-disjoint val).
+base:
+  num_emb: plr          # plr | ple
+  d: 64
+  n_layers: 3
+  heads: 4
+  ffn_mult: 2.0
+  attn_drop: 0.1
+  ffn_drop: 0.1
+  resid_drop: 0.0
+  backbone: ft          # ft | mlp
+  mlp_width: 512
+  mlp_layers: 3
+  mlp_drop: 0.2
+  plr_sigma: 0.1
+  n_img_tokens: 1
+  id_drop: 0.4
+  p_img: 0.1
+  lr: 0.0003
+  wd: 0.00001
+  batch_size: 512
+  epochs: 40
+  patience: 10
+  huber: 0
+
+ensemble_seeds: 5
+ensemble: {by_ad: "ft_transformer_clip_id:id", by_model: "ft_transformer_clip_id:id"}  # edited after tuning
+
+experiments:
+  tabular_mlp_plr:
+    - {label: mlp_plr, backbone: mlp, d: 16, num_emb: plr, lr: 0.001, wd: 0.00001}
+    - {label: mlp_ple, backbone: mlp, d: 16, num_emb: ple, lr: 0.001, wd: 0.00001}
+  ft_transformer_tabular:
+    - {label: ft_d64, d: 64}
+  ft_transformer_clip:
+    - {label: clip, d: 64}
+  ft_transformer_clip_id:
+    - {label: id, d: 64, id_drop: 0.4}
+  mlp_plr_clip_id:
+    - {label: mlp_id, backbone: mlp, d: 16, lr: 0.001, id_drop: 0.4}

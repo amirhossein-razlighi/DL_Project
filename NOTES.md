@@ -329,6 +329,14 @@ Caveat: the PLR/identity deep tabular branch that won on cars was NOT used (plai
 are clipped to [−5, 5] after a held-out host with an extreme listings count broke two seeds (found by looking at
 test errors; unclipped results kept in `airbnb/results/v1_unclipped/`). MAE is in listed price units.
 
+- Airbnb round 2 (after round-1 results were seen; same val-only rule over all 12 deep candidates): the car
+  project's deep tabular branch (PLR/PLE + neighbourhood/host identity tokens with dropout + frozen CLIP L/14).
+  Val picks deep_ensemble_plr (random, test MAPE 27.6) and mlp_plr_clipl14_id (by_hood, 25.8). Bootstrap, MAE log:
+  random vs specs XGB −0.0081 [−0.0124, −0.0038] (deep better, was a tie); vs XGB + CLIP L/14 PCA +0.0015
+  [−0.0016, +0.0046] (tie, was worse). by_hood vs specs XGB −0.0193 [−0.0247, −0.0138]; vs XGB + CLIP PCA +0.0036
+  [−0.0006, +0.0079] (tie). So with the right tabular branch, deep beats specs-only trees on both Airbnb splits and
+  ties the best photo-augmented trees; it does not beat them outright.
+
 ## TODO before submission
 - Scrub cluster home paths (contain the cluster username) from rorqual logs in `results/logs/` (`/home/<user>/...` → repo-relative).
 

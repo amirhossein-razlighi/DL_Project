@@ -239,6 +239,17 @@ both splits:** by_ad mlp_plr_clip_id 8.48% vs 8.94%; by_model late_fusion 12.6% 
 deep ensemble and the end-to-end PLR fusion are running on rorqual. Also merged: `data.norm: auto` (mean/std from
 the timm pretrained cfg; "clip"/"imagenet" unchanged) and configs for CLIP B/16 and L/14.
 
+## Stage 4c: Grad-CAM, error analysis, plots (2026-11-28)
+- `clip_b32_finetune` by_ad (MPS, 5 epochs, ~9 min/epoch): test MAPE **17.9%**, MAE £2,810, MAE log 0.172 (photo
+  only; frozen CLIP MLP probe 20.5%). Checkpoint `checkpoints/clip_b32_finetune_by_ad/best.pt` (used by the demo).
+- Grad-CAM (`results/figures/gradcam_clip_b32_finetune_by_ad.png`): attention sits on the badge, grille and
+  headlights. The worst errors (two Ford Rangers, APE ≈ 320–370%) are badly cropped photos with the car in a corner
+  of the frame: a data-quality failure mode worth a sentence in the report.
+- `error_analysis.py --pair xgboost_tabular late_fusion`: late_fusion is closer than XGBoost on 47.9% of by_ad test
+  ads but **62.4% of by_model test ads** (MAPE 16.5 → 12.6): the photo helps most on unseen car models.
+- `make_plots.py` family map fixed: tabular_mlp_* / ft_transformer_tabular = Tabular; *clip_id, ft_transformer_clip*,
+  deep_ensemble* = Fusion.
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

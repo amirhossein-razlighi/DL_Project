@@ -24,9 +24,10 @@ def load(model, split):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--by_ad", default="deep_ensemble_ftt")
-    ap.add_argument("--by_model", default="deep_ensemble_ftt")
+    ap.add_argument("--by_ad", default="deep_ensemble")
+    ap.add_argument("--by_model", default="deep_ensemble")
     ap.add_argument("--n", type=int, default=2000)
+    ap.add_argument("--out", default="results/logs/deep_vs_xgb_bootstrap.csv", help="output CSV (relative to repo)")
     a = ap.parse_args()
     rng = np.random.default_rng(SEED)
     rows = []
@@ -52,7 +53,7 @@ def main():
                              p_deep_better=float((dm < 0).mean())))
     out = pd.DataFrame(rows)
     os.makedirs(os.path.join(ROOT, "results/logs"), exist_ok=True)
-    out.to_csv(os.path.join(ROOT, "results/logs/deep_vs_xgb_bootstrap.csv"), index=False)
+    out.to_csv(os.path.join(ROOT, a.out), index=False)
     print(out.round(4).to_string())
 
 

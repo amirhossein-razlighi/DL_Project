@@ -51,10 +51,13 @@ def mileage_year(parts):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--emb-dir", default=DEFAULT_EMB_DIR)
-    ap.add_argument("--results-dir", default=os.path.join(REPO_ROOT, "results"))
+    ap.add_argument("--results-dir", default=None, help="default: results/ (a temp dir with --smoke)")
     ap.add_argument("--config", default=os.path.join(REPO_ROOT, "configs/probes.yaml"))
     ap.add_argument("--smoke", action="store_true", help="500 train ads, 2 epochs; use a temp --results-dir")
     a = ap.parse_args()
+    if a.results_dir is None:  # never let a smoke run overwrite the real results
+        import tempfile
+        a.results_dir = tempfile.mkdtemp(prefix="probes_smoke_") if a.smoke else os.path.join(REPO_ROOT, "results")
     cfg = yaml.safe_load(open(a.config))
     mc = cfg["mlp"]
     if a.smoke:

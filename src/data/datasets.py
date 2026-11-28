@@ -26,11 +26,13 @@ def load_tables(data_dir="data"):
             pd.read_parquet(f"{d}/splits.parquet"))
 
 
-def _select(split_col, split, data_dir):
-    """Ads and images belonging to one split."""
+def _select(split_col, split, data_dir, subset=None):
+    """Ads and images belonging to one split. `subset`: optional fn(ads_df) -> boolean mask to keep only some ads."""
     ads, images, splits = load_tables(data_dir)
     ads = ads.merge(splits[["adv_id", split_col]], on="adv_id")
     ads = ads[ads[split_col] == split].reset_index(drop=True)
+    if subset is not None:
+        ads = ads[subset(ads)].reset_index(drop=True)
     return ads, images[images["adv_id"].isin(set(ads["adv_id"]))].reset_index(drop=True)
 
 
@@ -44,8 +46,8 @@ def _open(path, transform):
 class TabularDataset(Dataset):
     """One item per ad: (features, log_price, adv_id)."""
 
-    def __init__(self, split_col, split, preprocessor, data_dir="data"):
-        self.ads, _ = _select(split_col, split, data_dir)
+    def __init__(self, split_col, split, preprocessor, data_dir="data", subset=None):
+        self.ads, _ = _select(split_col, split, data_dir, subset)
         self.x = torch.from_numpy(preprocessor.transform(self.ads))
         self.y = torch.tensor(self.ads["log_price"].to_numpy(), dtype=torch.float32)
         self.adv_ids = self.ads["adv_id"].tolist()
@@ -60,8 +62,8 @@ class TabularDataset(Dataset):
 class ImageDataset(Dataset):
     """One item per image: (image, log_price, adv_id)."""
 
-    def __init__(self, split_col, split, transform, data_dir="data"):
-        ads, images = _select(split_col, split, data_dir)
+    def __init__(self, split_col, split, transform, data_dir="data", subset=None):
+        ads, images = _select(split_col, split, data_dir, subset)
         self.images = images.merge(ads[["adv_id", "log_price"]], on="adv_id").reset_index(drop=True)
         self.transform = transform
 
@@ -77,8 +79,8 @@ class ImageDataset(Dataset):
 class ImageTabularDataset(Dataset):
     """One item per image: (image, tabular_vector, log_price, adv_id)."""
 
-    def __init__(self, split_col, split, transform, preprocessor, data_dir="data"):
-        ads, images = _select(split_col, split, data_dir)
+    def __init__(self, split_col, split, transform, preprocessor, data_dir="data", subset=None):
+        ads, images = _select(split_col, split, data_dir, subset)
         self.x = torch.from_numpy(preprocessor.transform(ads))
         row_of = pd.Series(range(len(ads)), index=ads["adv_id"])
         self.images = images.merge(ads[["adv_id", "log_price"]], on="adv_id").reset_index(drop=True)

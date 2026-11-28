@@ -26,6 +26,7 @@ from tqdm import tqdm
 from src.data.datasets import (ImageDataset, ImageTabularDataset, TabularDataset, get_default_transforms,
                                load_tables)
 from src.data.features import TabularPreprocessor
+from src.data.plr_features import PLRTabPreprocessor
 from src.evaluate import compute_metrics
 from src.models import build_model
 from src.utils import REPO_ROOT, SPLIT_COLS, get_device, set_seed, write_predictions
@@ -97,10 +98,18 @@ def subset_dataset(ds, n_ads, seed):
     return ds
 
 
-def make_dataset(kind, split_col, part, cfg, preprocessor, train):
+def heldout_models(train_ads, frac, seed=42):
+    """genmodel_ids held out of training (and used as a model-disjoint selection val). Same rule as
+    scripts/run_deep_fusion.py: `frac` of the sorted unique train genmodels, rng = default_rng(42)."""
+    gms = np.array(sorted(train_ads["genmodel_id"].unique()))
+    rng = np.random.default_rng(seed)
+    return set(rng.choice(gms, max(1, int(round(frac * len(gms)))), replace=False))
+
+
+def make_dataset(kind, split_col, part, cfg, preprocessor, train, subset=None):
     size = cfg["data"]["image_size"]
     if kind == "tab":
-        return TabularDataset(split_col, part, preprocessor)
+        return TabularDataset(split_col, part, preprocessor, subset=subset)
     tf = get_default_transforms(train, size)
     norm_mode = cfg["data"].get("norm", "imagenet")
     if norm_mode in ("clip", "auto"):  # swap the Normalize step
@@ -114,8 +123,8 @@ def make_dataset(kind, split_col, part, cfg, preprocessor, train):
         norm = T.Normalize(mean, std)
         tf = T.Compose([x for x in tf.transforms if not isinstance(x, T.Normalize)] + [norm])
     if kind == "image":
-        return ImageDataset(split_col, part, tf)
-    return ImageTabularDataset(split_col, part, tf, preprocessor)
+        return ImageDataset(split_col, part, tf, subset=subset)
+    return ImageTabularDataset(split_col, part, tf, preprocessor, subset=subset)
 
 
 def make_loader(ds, cfg, shuffle, seed):
@@ -181,7 +190,8 @@ def load_checkpoint(path, device="cpu"):
     model.load_state_dict(ck["model"])
     model.to(device).eval()
     pre_path = os.path.join(os.path.dirname(path), "preprocessor.json")
-    pre = TabularPreprocessor.load(pre_path) if os.path.exists(pre_path) else None
+    pre_cls = PLRTabPreprocessor if cfg["model"]["type"] == "late_fusion_plr" else TabularPreprocessor
+    pre = pre_cls.load(pre_path) if os.path.exists(pre_path) else None
     return model, cfg, pre
 
 
@@ -234,9 +244,20 @@ def main(argv=None):
     ads, _, splits = load_tables()
     train_ads = ads.merge(splits[["adv_id", split_col]], on="adv_id")
     train_ads = train_ads[train_ads[split_col] == "train"]
-    pre = TabularPreprocessor().fit(train_ads)
+    # optional model-disjoint selection val (data.holdout_models, by_model only): a fraction of the train genmodels
+    # is held out of training; early stopping uses it. The official val/test are still predicted at the end.
+    hold_frac = cfg["data"].get("holdout_models") if split == "by_model" else None
+    fit_sub = ival_sub = None
+    if hold_frac:
+        held = heldout_models(train_ads, hold_frac)
+        fit_sub, ival_sub = (lambda d: ~d["genmodel_id"].isin(held)), (lambda d: d["genmodel_id"].isin(held))
+        train_ads = train_ads[~train_ads["genmodel_id"].isin(held)]
+        print(f"holdout_models: {len(held)} train genmodels held out as model-disjoint selection val")
+    pre = (PLRTabPreprocessor if cfg["model"]["type"] == "late_fusion_plr" else TabularPreprocessor)().fit(train_ads)
     pre.save(os.path.join(ckpt_dir, "preprocessor.json"))
     tab_dim = pre.dim
+    if cfg["model"]["type"] == "late_fusion_plr":
+        cfg["model"]["tab_meta"] = pre.meta()
 
     model = build_model(cfg, tab_dim)
     kind = model.kind
@@ -250,14 +271,18 @@ def main(argv=None):
     # data
     max_ads = cfg["train"]["max_train_ads"]
     datasets = {}
-    for part, train in [("train", True), ("val", False), ("test", False)]:
-        ds = make_dataset(kind, split_col, part, cfg, pre, train)
+    parts = [("train", True, "train", fit_sub), ("val", False, "val", None), ("test", False, "test", None)]
+    if hold_frac:
+        parts.append(("ival", False, "train", ival_sub))  # held-out train genmodels
+    for part, train, src_part, sub in parts:
+        ds = make_dataset(kind, split_col, src_part, cfg, pre, train, sub)
         n = max_ads if part == "train" else (SMOKE_EVAL_ADS if args.smoke else None)
         if n:
             ds = subset_dataset(ds, n, seed)
         datasets[part] = ds
     train_loader = make_loader(datasets["train"], cfg, True, seed)
     val_loader = make_loader(datasets["val"], cfg, False, seed)
+    sel_loader = make_loader(datasets["ival"], cfg, False, seed) if hold_frac else val_loader  # early stopping
     test_loader = make_loader(datasets["test"], cfg, False, seed)
     n_train_rows = len(datasets["train"])
     print(f"train rows={n_train_rows} val rows={len(datasets['val'])} test rows={len(datasets['test'])}")
@@ -321,7 +346,7 @@ def main(argv=None):
                 break
         train_loss = run_loss / max(1, n_seen)
 
-        ids, yt, yp = predict(model, val_loader, device, amp=use_amp, amp_dtype=t["amp_dtype"])
+        ids, yt, yp = predict(model, sel_loader, device, amp=use_amp, amp_dtype=t["amp_dtype"])
         m = compute_metrics(*ad_level(ids, yt, yp))
         secs = time.time() - t0
         lr = optimizer.param_groups[0]["lr"]

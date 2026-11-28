@@ -16,7 +16,7 @@ from src.models.probes import ad_mae, fit_ridge, predict, standardize, train_mlp
 from src.utils import REPO_ROOT, SPLIT_COLS, set_seed, write_predictions  # noqa: E402
 
 BACKBONES = ["dinov2_s", "clip_b32"]
-DEFAULT_EMB_DIR = "data/emb"
+DEFAULT_EMB_DIR = os.path.join(REPO_ROOT, "data", "emb")
 PARTS = ["train", "val", "test"]
 
 

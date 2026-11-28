@@ -337,9 +337,6 @@ test errors; unclipped results kept in `airbnb/results/v1_unclipped/`). MAE is i
   [−0.0006, +0.0079] (tie). So with the right tabular branch, deep beats specs-only trees on both Airbnb splits and
   ties the best photo-augmented trees; it does not beat them outright.
 
-## TODO before submission
-- Scrub cluster home paths (contain the cluster username) from rorqual logs in `results/logs/` (`/home/<user>/...` → repo-relative).
-
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of
@@ -349,6 +346,7 @@ test errors; unclipped results kept in `airbnb/results/v1_unclipped/`). MAE is i
 - 2026-11-28: `adv_year` and `age` are features (time-of-sale signal). Maker/genmodel are NOT default features:
   the photo should have to find the model itself. Baselines may report a "+ identity" variant.
 - 2026-11-28: Splits grouped by identical photo; placeholder photos dropped. Fingerprint in CONTRACTS.md.
+- 2026-11-28: Absolute local and cluster paths scrubbed from tracked logs (repo-relative now); trainer logs are repo-relative going forward.
 - 2026-11-28: **Headline model = `deep_ensemble`** (frozen CLIP B/32 + PLR tabular + identity tokens, 5 seeds) on BOTH
   splits: 8.06% by_ad, 12.50% by_model, significantly better than the best XGBoost on each. Rule: the backbone was
   pre-registered in Stage 2 by val (CLIP B/32 won the probes); later variants (L/14, late_fusion_plr) are reported as

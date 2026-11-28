@@ -1,0 +1,11 @@
+{
+ "model": "mlp_plr_clipl14_id",
+ "label": "ple_id70_host",
+ "val": 0.29151991780163283,
+ "cfg": {
+  "num_emb": "ple",
+  "id_drop": 0.7,
+  "host": true,
+  "label": "ple_id70_host"
+ }
+}

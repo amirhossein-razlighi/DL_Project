@@ -1,0 +1,35 @@
+# Settings for airbnb/run_deep_tabular.py. Base = configs/deep_fusion.yaml of the car project (MLP backbone, d 16).
+# Selection on val only (random: official val; by_hood: val is already neighbourhood-disjoint).
+base:
+  num_emb: plr          # plr | ple (overridden by the grid)
+  d: 16
+  n_layers: 3
+  heads: 4
+  ffn_mult: 2.0
+  attn_drop: 0.1
+  ffn_drop: 0.1
+  resid_drop: 0.0
+  backbone: mlp
+  mlp_width: 512
+  mlp_layers: 3
+  mlp_drop: 0.2
+  plr_sigma: 0.1
+  n_img_tokens: 1
+  id_drop: 0.4
+  p_img: 0.1
+  lr: 0.001
+  wd: 0.00001
+  batch_size: 512
+  epochs: 40
+  patience: 10
+
+ensemble_seeds: 5
+
+# mlp_plr_clip_id and mlp_plr_clipl14_id: numeric embedding x identity dropout x host identity (neighbourhood token always on)
+grid_id:
+  num_emb: [plr, ple]
+  id_drop: [0.4, 0.7]
+  host: [false, true]
+# mlp_plr (specs only, no image token, no identity)
+grid_noid:
+  num_emb: [plr, ple]

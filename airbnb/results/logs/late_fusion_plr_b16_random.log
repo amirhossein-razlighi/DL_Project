@@ -1,0 +1,15 @@
+tabular branch from val-best deep config: {'num_emb': 'ple', 'id_drop': 0.7, 'host': True, 'label': 'ple_id70_host'}
+== random: train=20043, val=4545, test=4604; neighbourhood UNKNOWN share val/test = 0.00/0.00
+  self.y = torch.as_tensor(df["log_price"].to_numpy(), dtype=torch.float32)
+model=late_fusion_plr_b16 split=random train=20043 val=4545 test=4604
+epoch 1: train_loss=0.3137 val_mae_log=0.3292 (14s)
+epoch 2: train_loss=0.2404 val_mae_log=0.3147 (14s)
+epoch 3: train_loss=0.2219 val_mae_log=0.2992 (13s)
+epoch 4: train_loss=0.1994 val_mae_log=0.3017 (13s)
+epoch 5: train_loss=0.1789 val_mae_log=0.3013 (13s)
+epoch 6: train_loss=0.1586 val_mae_log=0.3130 (13s)
+early stopping (best epoch 3)
+loaded best checkpoint (epoch 3, val_mae_log=0.2992)
+val: n=4545 mae_log=0.2992 mape=27.5% mae=80 r2=0.704 -> airbnb/results/val/late_fusion_plr_b16_random.csv
+test: n=4604 mae_log=0.2735 mape=26.3% mae=64 r2=0.682 -> airbnb/results/late_fusion_plr_b16_random.csv
+WALL_SECONDS=87 epochs_run=6 best_epoch=3

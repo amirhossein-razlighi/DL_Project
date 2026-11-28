@@ -138,3 +138,91 @@ uv run python airbnb/make_table.py                               # results table
 ```
 Predictions are in `airbnb/results/<model>_<split>.csv` (`adv_id, y_true, y_pred`, log price; `val/` holds validation
 predictions), logs in `airbnb/results/logs/`.
+
+
+---
+
+## Round 2: the car project's deep tabular branch on Airbnb (added after the first results were seen)
+
+**Honesty note.** This round was requested **after** the first results above were seen (there the deep models tied specs-only
+XGBoost on `random` and lost to XGBoost + CLIP PCA). It is therefore a second look, not a pre-registered experiment, and
+the grid below adds more candidates that compete on val. **The selection rule is unchanged**: the best deep model is the neural
+model with the lowest val MAE log, now over **all** deep models of both rounds; test is predicted once per final model.
+All earlier rows and files are kept unchanged.
+
+**What was added** (`airbnb/run_deep_tabular.py`, adapted from `scripts/run_deep_fusion.py`; the car scripts are not edited;
+`src/models/tabular_deep.py` is reused through a subclass with per-column identity dropout):
+- PLR or PLE embeddings of the 20 numeric features (quantile-normalised, clipped to [-5, 5], NaN -> learned "missing" vector),
+  embeddings of `room_type` and `property_type`, a 3x512 MLP (dropout 0.2).
+- **Identity token = neighbourhood** (the analogue of genmodel), optionally **+ host_id**; vocabularies from TRAIN only; in
+  training each identity is replaced by UNKNOWN with probability `id_drop` in {0.4, 0.7}. At val/test, held-out neighbourhoods
+  are UNKNOWN (share 1.00 on `by_hood`, 0.00 on `random`), and test hosts are always UNKNOWN because groups never cross splits.
+  So identity can only act as a training-time regulariser here, not as a feature the model can use on test hosts.
+- Models: `mlp_plr` (specs only), `mlp_plr_clip_id` (frozen CLIP B/32 token), `mlp_plr_clipl14_id` (frozen CLIP L/14 token),
+  `deep_ensemble_plr` (5 seeds of the val-best config per split), `late_fusion_plr_b16` (end to end: CLIP B/16 fine-tuned + this
+  branch with the val-best tabular settings; early stopping on val; `random` uses the official val, `by_hood` val is already
+  neighbourhood-disjoint).
+- Grid (`airbnb/deep_tabular.yaml`): numeric embedding {plr, ple} x id_drop {0.4, 0.7} x host token {off, on}, 8 configs
+  for each CLIP model and 2 for `mlp_plr`. The host token is included only where val prefers it.
+
+Val-best configs (val only):
+
+| split | model | val-best config | val MAE log | best epoch of run |
+|---|---|---|--:|--:|
+| random | mlp_plr | ple | 0.3098 | 8 of 18 |
+| random | mlp_plr_clip_id | ple_id70_host | 0.2982 | 4 of 14 |
+| random | mlp_plr_clipl14_id | ple_id70_host | 0.2915 | 4 of 14 |
+| by_hood | mlp_plr | ple | 0.2981 | 8 of 18 |
+| by_hood | mlp_plr_clip_id | plr_id40 | 0.2843 | 9 of 19 |
+| by_hood | mlp_plr_clipl14_id | plr_id70_host | 0.2810 | 9 of 19 |
+
+The val-best config over all three models was `mlp_plr_clipl14_id` on both splits (ple_id70_host on `random`,
+plr_id70_host on `by_hood`). The host token helped on val in both.
+
+### Test results, new rows (listed price units)
+| model | random MAE | random MAPE % | random MAE log | by_hood MAE | by_hood MAPE % | by_hood MAE log |
+|---|--:|--:|--:|--:|--:|--:|
+| mlp_plr | 66.4 | 28.1 | 0.288 | 66.1 | 26.9 | 0.2875 |
+| mlp_plr_clip_id | 64.3 | 27.1 | 0.2749 | 63.9 | 27.4 | 0.2749 |
+| mlp_plr_clipl14_id | 64.0 | 27.2 | 0.2748 | 62.6 | 25.8 | 0.2699 |
+| deep_ensemble_plr | 63.4 | 27.6 | 0.2729 | 62.0 | 26.0 | 0.2672 |
+| late_fusion_plr_b16 | 64.0 | 26.3 | 0.2735 | 63.7 | 27.8 | 0.2742 |
+| *reference rows from the first round:* | | | | | | |
+| xgboost_tabular | 64.8 | 28.0 | 0.281 | 66.5 | 30.2 | 0.2892 |
+| xgboost_tabular_clip_l14_pca | 62.9 | 26.7 | 0.2714 | 61.6 | 26.5 | 0.2663 |
+| deep_ensemble_b16 | 65.3 | 27.5 | 0.2801 | 61.8 | 26.1 | 0.2657 |
+| deep_ensemble_mix | 65.1 | 27.9 | 0.2808 | 60.9 | 25.7 | 0.2624 |
+
+### Best deep model by val over ALL deep models (old and new), and the paired bootstrap
+Val ranking, top 5 (`airbnb/results/deep_val_ranking.csv`): `random`: deep_ensemble_plr 0.2874, mlp_plr_clipl14_id 0.2915, deep_ensemble_mix 0.2943, late_fusion_b16 0.2946, deep_ensemble_b16 0.2950; `by_hood`: mlp_plr_clipl14_id 0.2810, mlp_plr_clip_id 0.2843, deep_ensemble_b16 0.2844, deep_ensemble_plr 0.2858, deep_ensemble_mix 0.2866.
+The rule picks **deep_ensemble_plr** on `random` and the single model **mlp_plr_clipl14_id** on `by_hood`.
+diff = deep minus baseline, so **negative means the deep model is better**; 2000 paired resamples of the test listings, seed 42.
+
+| split | best deep (by val, ALL deep models) | baseline | MAE log deep | MAE log baseline | diff MAE log [95% CI] | diff MAPE pts [95% CI] |
+|---|---|---|--:|--:|--:|--:|
+| random | deep_ensemble_plr | xgboost_tabular | 0.2729 | 0.2810 | -0.0081 [-0.0124, -0.0038] | -0.39 [-0.89, +0.11] |
+| random | deep_ensemble_plr | xgboost_tabular_clip_l14_pca | 0.2729 | 0.2714 | +0.0015 [-0.0016, +0.0046] | +0.99 [+0.62, +1.34] |
+| random | deep_ensemble_plr | deep_ensemble_mix | 0.2729 | 0.2808 | -0.0079 [-0.0110, -0.0046] | -0.23 [-0.64, +0.19] |
+| by_hood | mlp_plr_clipl14_id | xgboost_tabular | 0.2699 | 0.2892 | -0.0193 [-0.0247, -0.0138] | -4.40 [-5.10, -3.70] |
+| by_hood | mlp_plr_clipl14_id | xgboost_tabular_clip_l14_pca | 0.2699 | 0.2663 | +0.0036 [-0.0006, +0.0079] | -0.69 [-1.20, -0.19] |
+| by_hood | mlp_plr_clipl14_id | deep_ensemble_b16 | 0.2699 | 0.2657 | +0.0042 [-0.0001, +0.0084] | -0.36 [-0.85, +0.13] |
+
+### What changed relative to round 1
+- `random`: the val-selected deep model now **beats specs-only XGBoost** (round 1: a tie) and is **tied with XGBoost + CLIP L/14 PCA**
+  on MAE log (round 1: deep was worse). MAPE on this split is still about 1 point behind that tree model.
+- `by_hood`: deep still beats specs-only XGBoost clearly and is tied with XGBoost + CLIP L/14 PCA on MAE log (the interval
+  includes 0; its MAPE is lower by 0.7 points with an interval that excludes 0). The val-selected model is a single
+  network, and it is **not** better than the round-1 `deep_ensemble_b16` on test.
+- End-to-end fine-tuning with the better tabular branch (`late_fusion_plr_b16`) is close to the frozen-feature models on
+  test but is not chosen by val on either split; the frozen-feature deep branch is the most useful addition here.
+- Caveats: single seeds except the 5-seed ensembles; one draw of held-out neighbourhoods; a larger grid than round 1 competing on
+  the same val set, so small val differences are noise; round 2 came after round 1's results were seen.
+
+### Reproduce round 2
+```bash
+export UV_PROJECT_ENVIRONMENT=<env>          # as in the commands above
+airbnb/run_deep_tabular.sh                    # grid + 5-seed ensemble on both splits (needs data/airbnb/emb/*.npy)
+uv run python airbnb/train_e2e_plr.py --backbone b16 --split random    # then --split by_hood (GPU)
+uv run python airbnb/final_report_plr.py      # best deep by val over all deep models + bootstrap
+uv run python airbnb/make_table.py
+```

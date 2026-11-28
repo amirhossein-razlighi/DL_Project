@@ -1,0 +1,29 @@
+== by_hood: train=14915, val=4847, test=4190; neighbourhood UNKNOWN share val/test = 1.00/1.00
+  mlp_plr by_hood plr: val_mae_log=0.2986 epochs=19 (0.0 min)
+  mlp_plr by_hood ple: val_mae_log=0.2981 epochs=18 (0.0 min)
+mlp_plr by_hood: chose ple val=0.2981 | test mae_log=0.2875 mape=26.9%
+  mlp_plr_clip_id by_hood plr_id40: val_mae_log=0.2843 epochs=19 (0.0 min)
+  mlp_plr_clip_id by_hood plr_id40_host: val_mae_log=0.2864 epochs=19 (0.0 min)
+  mlp_plr_clip_id by_hood plr_id70: val_mae_log=0.2875 epochs=19 (0.0 min)
+  mlp_plr_clip_id by_hood plr_id70_host: val_mae_log=0.2851 epochs=19 (0.0 min)
+  mlp_plr_clip_id by_hood ple_id40: val_mae_log=0.2939 epochs=18 (0.0 min)
+  mlp_plr_clip_id by_hood ple_id40_host: val_mae_log=0.2929 epochs=18 (0.0 min)
+  mlp_plr_clip_id by_hood ple_id70: val_mae_log=0.2923 epochs=18 (0.0 min)
+  mlp_plr_clip_id by_hood ple_id70_host: val_mae_log=0.2922 epochs=18 (0.0 min)
+mlp_plr_clip_id by_hood: chose plr_id40 val=0.2843 | test mae_log=0.2749 mape=27.4%
+  mlp_plr_clipl14_id by_hood plr_id40: val_mae_log=0.2860 epochs=17 (0.0 min)
+  mlp_plr_clipl14_id by_hood plr_id40_host: val_mae_log=0.2823 epochs=14 (0.0 min)
+  mlp_plr_clipl14_id by_hood plr_id70: val_mae_log=0.2842 epochs=19 (0.0 min)
+  mlp_plr_clipl14_id by_hood plr_id70_host: val_mae_log=0.2810 epochs=19 (0.0 min)
+  mlp_plr_clipl14_id by_hood ple_id40: val_mae_log=0.2875 epochs=18 (0.0 min)
+  mlp_plr_clipl14_id by_hood ple_id40_host: val_mae_log=0.2853 epochs=18 (0.0 min)
+  mlp_plr_clipl14_id by_hood ple_id70: val_mae_log=0.2872 epochs=18 (0.0 min)
+  mlp_plr_clipl14_id by_hood ple_id70_host: val_mae_log=0.2859 epochs=18 (0.0 min)
+mlp_plr_clipl14_id by_hood: chose plr_id70_host val=0.2810 | test mae_log=0.2699 mape=25.8%
+best on val across models (by_hood): {'model': 'mlp_plr_clipl14_id', 'label': 'plr_id70_host', 'val': 0.2810366417546015, 'cfg': {'num_emb': 'plr', 'id_drop': 0.7, 'host': True, 'label': 'plr_id70_host'}}
+  seed 42: val_mae_log=0.2810
+  seed 43: val_mae_log=0.3027
+  seed 44: val_mae_log=0.2965
+  seed 45: val_mae_log=0.2944
+  seed 46: val_mae_log=0.2960
+deep_ensemble_plr by_hood (mlp_plr_clipl14_id:plr_id70_host): test mae_log=0.2672 mape=26.0% r2=0.712

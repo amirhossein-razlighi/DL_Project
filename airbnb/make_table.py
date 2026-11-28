@@ -14,7 +14,8 @@ from airbnb.common import RESULTS, metrics  # noqa: E402
 LADDER = ["mean_baseline", "xgboost_tabular", "xgboost_tabular_hood", "tabular_mlp", "clip_b32_probe_mlp",
           "clip_l14_probe_mlp", "xgboost_tabular_clip_b32_pca", "xgboost_tabular_clip_l14_pca",
           "clip_b32_frozen_fusion_mlp", "clip_l14_frozen_fusion_mlp", "clip_finetune_b16", "clip_finetune_l14",
-          "late_fusion_b16", "late_fusion_l14"]
+          "late_fusion_b16", "late_fusion_l14", "mlp_plr", "mlp_plr_clip_id", "mlp_plr_clipl14_id", "deep_ensemble_plr",
+          "late_fusion_plr_b16"]
 rows = {}
 for f in glob.glob(os.path.join(RESULTS, "*.csv")):
     m = re.fullmatch(r"(.+)_(random|by_hood)\.csv", os.path.basename(f))

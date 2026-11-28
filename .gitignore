@@ -17,4 +17,4 @@ __pycache__/
 
 # local tooling
 .DS_Store
-logs/
+/logs/

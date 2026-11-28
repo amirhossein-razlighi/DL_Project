@@ -30,11 +30,22 @@ experiments:
   tabular_mlp_plr:
     - {label: mlp_plr, backbone: mlp, d: 16, num_emb: plr, lr: 0.001, wd: 0.00001}
     - {label: mlp_ple, backbone: mlp, d: 16, num_emb: ple, lr: 0.001, wd: 0.00001}
+    - {label: mlp_ple_d32_w1024_do3, backbone: mlp, d: 32, mlp_width: 1024, mlp_drop: 0.3, num_emb: ple, lr: 0.001, wd: 0.0001, epochs: 60, patience: 15}
+    - {label: mlp_ple_d16_w512_do3_wd1e3, backbone: mlp, d: 16, mlp_drop: 0.3, num_emb: ple, lr: 0.001, wd: 0.001, epochs: 60, patience: 15}
+    - {label: mlp_ple_d16_l4_do3, backbone: mlp, d: 16, mlp_layers: 4, mlp_drop: 0.3, num_emb: ple, lr: 0.0007, wd: 0.0001, epochs: 60, patience: 15}
+    - {label: mlp_ple_d8_w512_do2_huber, backbone: mlp, d: 8, num_emb: ple, lr: 0.001, wd: 0.0001, huber: 0.5, epochs: 60, patience: 15}
   ft_transformer_tabular:
     - {label: ft_d64, d: 64}
+    - {label: ft_ple_d64_lr1e3, d: 64, num_emb: ple, lr: 0.001, epochs: 50, patience: 12}
+    - {label: ft_ple_d64_do2_l2, d: 64, num_emb: ple, lr: 0.0005, n_layers: 2, attn_drop: 0.2, ffn_drop: 0.2, resid_drop: 0.1, wd: 0.0001, epochs: 50, patience: 12}
+    - {label: ft_ple_d96_l3_do2, d: 96, num_emb: ple, lr: 0.0005, attn_drop: 0.2, ffn_drop: 0.2, resid_drop: 0.1, wd: 0.0001, epochs: 50, patience: 12}
   ft_transformer_clip:
-    - {label: clip, d: 64}
+    - {label: clip_ple_lr1e3, d: 64, num_emb: ple, lr: 0.001, epochs: 50, patience: 12}
+    - {label: clip_ple_do2_l2, d: 64, num_emb: ple, lr: 0.0005, n_layers: 2, attn_drop: 0.2, ffn_drop: 0.2, resid_drop: 0.1, wd: 0.0001, epochs: 50, patience: 12}
   ft_transformer_clip_id:
-    - {label: id, d: 64, id_drop: 0.4}
+    - {label: id_ple_lr1e3, d: 64, num_emb: ple, lr: 0.001, id_drop: 0.4, epochs: 50, patience: 12}
+    - {label: id_ple_do2_l2, d: 64, num_emb: ple, lr: 0.0005, n_layers: 2, attn_drop: 0.2, ffn_drop: 0.2, resid_drop: 0.1, wd: 0.0001, id_drop: 0.4, epochs: 50, patience: 12}
   mlp_plr_clip_id:
     - {label: mlp_id, backbone: mlp, d: 16, lr: 0.001, id_drop: 0.4}
+    - {label: mlp_ple_id, backbone: mlp, d: 16, num_emb: ple, lr: 0.001, id_drop: 0.4}
+    - {label: mlp_ple_id_d32_do3, backbone: mlp, d: 32, mlp_width: 1024, mlp_drop: 0.3, num_emb: ple, lr: 0.001, wd: 0.0001, id_drop: 0.4, epochs: 60, patience: 15}

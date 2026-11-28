@@ -206,17 +206,20 @@ MODELS = {  # name -> (use_img, use_id)
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results-dir", default=os.path.join(REPO_ROOT, "results"))
+    ap.add_argument("--results-dir", default=None, help="default: results/ (a temp dir with --smoke)")
     ap.add_argument("--config", default=os.path.join(REPO_ROOT, "configs/deep_fusion.yaml"))
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--split", default="all")
     ap.add_argument("--only", default=None, help="model name, or deep_ensemble")
+    ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--ens-config", default=None, help="deep_ensemble: '<model>:<config name>' (default from yaml)")
     a = ap.parse_args()
-    torch.set_num_threads(4)
+    torch.set_num_threads(a.threads)
     cfgs = yaml.safe_load(open(a.config))
     base = cfgs["base"]
-    R_ = a.results_dir
+    import tempfile
+    R_ = a.results_dir or (tempfile.mkdtemp(prefix="deep_fusion_smoke_") if a.smoke else os.path.join(REPO_ROOT, "results"))
+    print("results dir:", R_, flush=True)
     for d in ["curves", "logs", "val"]:
         os.makedirs(os.path.join(R_, d), exist_ok=True)
     log_path = os.path.join(R_, "logs", "deep_fusion_tuning.csv")

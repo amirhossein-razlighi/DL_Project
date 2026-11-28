@@ -1,0 +1,43 @@
+== random: train=20043, val=4545, test=4604
+  xgboost_tabular random {'max_depth': 6, 'min_child_weight': 1}: val_mae_log=0.3144 trees=104
+  xgboost_tabular random {'max_depth': 6, 'min_child_weight': 5}: val_mae_log=0.3139 trees=108
+  xgboost_tabular random {'max_depth': 8, 'min_child_weight': 1}: val_mae_log=0.3093 trees=112
+  xgboost_tabular random {'max_depth': 8, 'min_child_weight': 5}: val_mae_log=0.3125 trees=86
+xgboost_tabular random: chose {'max_depth': 8, 'min_child_weight': 1} val_mae_log=0.3093
+  xgboost_tabular_hood random {'max_depth': 6, 'min_child_weight': 1}: val_mae_log=0.3144 trees=144
+  xgboost_tabular_hood random {'max_depth': 6, 'min_child_weight': 5}: val_mae_log=0.3114 trees=184
+  xgboost_tabular_hood random {'max_depth': 8, 'min_child_weight': 1}: val_mae_log=0.3115 trees=104
+  xgboost_tabular_hood random {'max_depth': 8, 'min_child_weight': 5}: val_mae_log=0.3100 trees=142
+xgboost_tabular_hood random: chose {'max_depth': 8, 'min_child_weight': 5} val_mae_log=0.3100
+  xgboost_tabular_clip_b32_pca random {'max_depth': 6, 'min_child_weight': 1}: val_mae_log=0.2998 trees=514
+  xgboost_tabular_clip_b32_pca random {'max_depth': 6, 'min_child_weight': 5}: val_mae_log=0.3011 trees=310
+  xgboost_tabular_clip_b32_pca random {'max_depth': 8, 'min_child_weight': 1}: val_mae_log=0.3004 trees=316
+  xgboost_tabular_clip_b32_pca random {'max_depth': 8, 'min_child_weight': 5}: val_mae_log=0.2989 trees=331
+xgboost_tabular_clip_b32_pca random: chose {'max_depth': 8, 'min_child_weight': 5} val_mae_log=0.2989
+  xgboost_tabular_clip_l14_pca random {'max_depth': 6, 'min_child_weight': 1}: val_mae_log=0.2962 trees=322
+  xgboost_tabular_clip_l14_pca random {'max_depth': 6, 'min_child_weight': 5}: val_mae_log=0.2966 trees=354
+  xgboost_tabular_clip_l14_pca random {'max_depth': 8, 'min_child_weight': 1}: val_mae_log=0.2975 trees=253
+  xgboost_tabular_clip_l14_pca random {'max_depth': 8, 'min_child_weight': 5}: val_mae_log=0.2967 trees=480
+xgboost_tabular_clip_l14_pca random: chose {'max_depth': 6, 'min_child_weight': 1} val_mae_log=0.2962
+== by_hood: train=14915, val=4847, test=4190
+  xgboost_tabular by_hood {'max_depth': 6, 'min_child_weight': 1}: val_mae_log=0.3131 trees=246
+  xgboost_tabular by_hood {'max_depth': 6, 'min_child_weight': 5}: val_mae_log=0.3132 trees=143
+  xgboost_tabular by_hood {'max_depth': 8, 'min_child_weight': 1}: val_mae_log=0.3159 trees=133
+  xgboost_tabular by_hood {'max_depth': 8, 'min_child_weight': 5}: val_mae_log=0.3134 trees=97
+xgboost_tabular by_hood: chose {'max_depth': 6, 'min_child_weight': 1} val_mae_log=0.3131
+  xgboost_tabular_hood by_hood {'max_depth': 6, 'min_child_weight': 1}: val_mae_log=0.3627 trees=42
+  xgboost_tabular_hood by_hood {'max_depth': 6, 'min_child_weight': 5}: val_mae_log=0.3631 trees=42
+  xgboost_tabular_hood by_hood {'max_depth': 8, 'min_child_weight': 1}: val_mae_log=0.3653 trees=42
+  xgboost_tabular_hood by_hood {'max_depth': 8, 'min_child_weight': 5}: val_mae_log=0.3623 trees=42
+xgboost_tabular_hood by_hood: chose {'max_depth': 8, 'min_child_weight': 5} val_mae_log=0.3623
+  xgboost_tabular_clip_b32_pca by_hood {'max_depth': 6, 'min_child_weight': 1}: val_mae_log=0.2925 trees=389
+  xgboost_tabular_clip_b32_pca by_hood {'max_depth': 6, 'min_child_weight': 5}: val_mae_log=0.2947 trees=257
+  xgboost_tabular_clip_b32_pca by_hood {'max_depth': 8, 'min_child_weight': 1}: val_mae_log=0.2949 trees=227
+  xgboost_tabular_clip_b32_pca by_hood {'max_depth': 8, 'min_child_weight': 5}: val_mae_log=0.2966 trees=226
+xgboost_tabular_clip_b32_pca by_hood: chose {'max_depth': 6, 'min_child_weight': 1} val_mae_log=0.2925
+  xgboost_tabular_clip_l14_pca by_hood {'max_depth': 6, 'min_child_weight': 1}: val_mae_log=0.2887 trees=293
+  xgboost_tabular_clip_l14_pca by_hood {'max_depth': 6, 'min_child_weight': 5}: val_mae_log=0.2866 trees=300
+  xgboost_tabular_clip_l14_pca by_hood {'max_depth': 8, 'min_child_weight': 1}: val_mae_log=0.2880 trees=207
+  xgboost_tabular_clip_l14_pca by_hood {'max_depth': 8, 'min_child_weight': 5}: val_mae_log=0.2875 trees=282
+xgboost_tabular_clip_l14_pca by_hood: chose {'max_depth': 6, 'min_child_weight': 5} val_mae_log=0.2866
+XGB_DONE

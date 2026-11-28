@@ -1,0 +1,14 @@
+  self.y = torch.as_tensor(df["log_price"].to_numpy(), dtype=torch.float32)
+model=late_fusion_b16 split=by_hood train=14915 val=4847 test=4190
+epoch 1: train_loss=0.3424 val_mae_log=0.3360 (11s)
+epoch 2: train_loss=0.2453 val_mae_log=0.3016 (10s)
+epoch 3: train_loss=0.2279 val_mae_log=0.2959 (11s)
+epoch 4: train_loss=0.2110 val_mae_log=0.2890 (11s)
+epoch 5: train_loss=0.1881 val_mae_log=0.2943 (10s)
+epoch 6: train_loss=0.1640 val_mae_log=0.3005 (11s)
+epoch 7: train_loss=0.1477 val_mae_log=0.3002 (10s)
+early stopping (best epoch 4)
+loaded best checkpoint (epoch 4, val_mae_log=0.2890)
+val: n=4847 mae_log=0.2890 mape=27.5% mae_gbp=77 r2=0.717 -> airbnb/results/val/late_fusion_b16_by_hood.csv
+test: n=4190 mae_log=0.2705 mape=26.2% mae_gbp=62 r2=0.707 -> airbnb/results/late_fusion_b16_by_hood.csv
+WALL_SECONDS=81 epochs_run=7 best_epoch=4

@@ -217,6 +217,22 @@ def make_scheduler(optimizer, total_steps, warmup_steps):
     return torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
 
 
+def layerwise_groups(backbone, lr_top, decay):
+    """Layer-wise lr decay for a timm ViT: embeddings get lr_top * decay**(L+1), transformer block i (0-based)
+    gets lr_top * decay**(L - i), the final norm(s) get lr_top. L = number of blocks."""
+    n = len(backbone.blocks)
+    by_layer = {}
+    for name, p in backbone.named_parameters():
+        if name.startswith("blocks."):
+            layer = int(name.split(".")[1]) + 1
+        elif name.startswith(("cls_token", "pos_embed", "patch_embed", "reg_token", "norm_pre", "patch_drop")):
+            layer = 0
+        else:
+            layer = n + 1
+        by_layer.setdefault(layer, []).append(p)
+    return [{"params": ps, "lr": lr_top * decay ** (n + 1 - layer)} for layer, ps in sorted(by_layer.items())]
+
+
 def set_backbone_frozen(model, frozen):
     if hasattr(model, "backbone"):
         for p in model.backbone.parameters():
@@ -299,7 +315,9 @@ def main(argv=None):
     backbone_ids = {id(p) for p in backbone_params}
     head_params = [p for p in model.parameters() if id(p) not in backbone_ids]
     groups = [{"params": head_params, "lr": o["lr_head"]}]
-    if backbone_params:
+    if backbone_params and o.get("layer_decay"):
+        groups += layerwise_groups(model.backbone, o["lr_backbone"], o["layer_decay"])
+    elif backbone_params:
         groups.append({"params": backbone_params, "lr": o["lr_backbone"]})
     optimizer = torch.optim.AdamW(groups, weight_decay=o["weight_decay"])
     total_steps = t["epochs"] * len(train_loader)

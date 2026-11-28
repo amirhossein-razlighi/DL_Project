@@ -1,0 +1,19 @@
+# data and large artifacts
+data/*
+!data/.gitkeep
+checkpoints/
+runs/
+wandb/
+*.pt
+*.pth
+*.npy
+results/**/*.npy
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# local tooling
+.DS_Store

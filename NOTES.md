@@ -313,6 +313,10 @@ from a bigger photo encoder. late_fusion_l14 vs xgboost_tabular_clip_pca, by_mod
 Many epochs peaked at 10/10, so the end-to-end models may be slightly undertrained. Infra: rorqual /home hit its
 50 GB quota; checkpoints now live on /scratch (symlinked). Trainer logs are now repo-relative.
 
+- Item 3, layer-wise lr decay (`optim.layer_decay` 0.9, lr_backbone 3e-5 at the top, off by default;
+  `configs/late_fusion_l14_lld.yaml`): late_fusion_l14_lld test MAPE 8.2 by_ad / 12.4 by_model vs 8.3 / 12.5 with a
+  flat lr. MAE-log differences of 0.0006: no measurable effect (single seed, untuned).
+
 ## TODO before submission
 - Scrub cluster home paths (contain the cluster username) from rorqual logs in `results/logs/` (`/home/<user>/...` → repo-relative).
 

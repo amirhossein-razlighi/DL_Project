@@ -22,7 +22,7 @@ LADDER = ["mean_baseline", "ridge_tabular", "xgboost_tabular", "lightgbm_tabular
           "clip_b32_frozen_fusion_mlp", "xgboost_tabular_clip_pca", "xgboost_tabular_dinov2_pca",
           "tabular_mlp_plr", "ft_transformer_tabular", "ft_transformer_clip", "ft_transformer_clip_id", "mlp_plr_clip_id", "mlp_plr_clipl14_id", "deep_ensemble", "deep_ensemble_l14", "late_fusion",
           "late_fusion_s1", "late_fusion_s2", "late_fusion_s3", "late_fusion_plr_b16", "late_fusion_plr_l14", "clip_b16_finetune",
-          "clip_l14_finetune", "late_fusion_b16", "late_fusion_l14", "film_fusion"]
+          "clip_l14_finetune", "late_fusion_b16", "late_fusion_l14", "late_fusion_l14_lld", "film_fusion"]
 
 SPLITS = ["by_ad", "by_model"]
 # (metric key, header, formatter)

@@ -1,0 +1,53 @@
+== random: train=20043, val=4545, test=4604
+  x_tr, y_tr = torch.as_tensor(x_tr, dtype=torch.float32), torch.as_tensor(y_tr, dtype=torch.float32)
+  tabular_mlp random lr=0.001 wd=0.0001 epochs=14 val_mae_log=0.3142
+  tabular_mlp random lr=0.001 wd=0.01 epochs=14 val_mae_log=0.3142
+  tabular_mlp random lr=0.0003 wd=0.0001 epochs=20 val_mae_log=0.3234
+  tabular_mlp random lr=0.0003 wd=0.01 epochs=20 val_mae_log=0.3234
+tabular_mlp random: chose lr=0.001 wd=0.0001 val_mae_log=0.3142
+  clip_b32_probe_mlp random lr=0.001 wd=0.0001 epochs=10 val_mae_log=0.4479
+  clip_b32_probe_mlp random lr=0.001 wd=0.01 epochs=10 val_mae_log=0.4478
+  clip_b32_probe_mlp random lr=0.0003 wd=0.0001 epochs=10 val_mae_log=0.4487
+  clip_b32_probe_mlp random lr=0.0003 wd=0.01 epochs=10 val_mae_log=0.4487
+clip_b32_probe_mlp random: chose lr=0.001 wd=0.01 val_mae_log=0.4478
+  clip_b32_frozen_fusion_mlp random lr=0.001 wd=0.0001 epochs=13 val_mae_log=0.3154
+  clip_b32_frozen_fusion_mlp random lr=0.001 wd=0.01 epochs=13 val_mae_log=0.3154
+  clip_b32_frozen_fusion_mlp random lr=0.0003 wd=0.0001 epochs=20 val_mae_log=0.3089
+  clip_b32_frozen_fusion_mlp random lr=0.0003 wd=0.01 epochs=20 val_mae_log=0.3088
+clip_b32_frozen_fusion_mlp random: chose lr=0.0003 wd=0.01 val_mae_log=0.3088
+  clip_l14_probe_mlp random lr=0.001 wd=0.0001 epochs=9 val_mae_log=0.4266
+  clip_l14_probe_mlp random lr=0.001 wd=0.01 epochs=9 val_mae_log=0.4266
+  clip_l14_probe_mlp random lr=0.0003 wd=0.0001 epochs=11 val_mae_log=0.4295
+  clip_l14_probe_mlp random lr=0.0003 wd=0.01 epochs=11 val_mae_log=0.4295
+clip_l14_probe_mlp random: chose lr=0.001 wd=0.0001 val_mae_log=0.4266
+  clip_l14_frozen_fusion_mlp random lr=0.001 wd=0.0001 epochs=12 val_mae_log=0.3154
+  clip_l14_frozen_fusion_mlp random lr=0.001 wd=0.01 epochs=12 val_mae_log=0.3153
+  clip_l14_frozen_fusion_mlp random lr=0.0003 wd=0.0001 epochs=13 val_mae_log=0.3133
+  clip_l14_frozen_fusion_mlp random lr=0.0003 wd=0.01 epochs=13 val_mae_log=0.3133
+clip_l14_frozen_fusion_mlp random: chose lr=0.0003 wd=0.01 val_mae_log=0.3133
+== by_hood: train=14915, val=4847, test=4190
+  tabular_mlp by_hood lr=0.001 wd=0.0001 epochs=38 val_mae_log=0.3031
+  tabular_mlp by_hood lr=0.001 wd=0.01 epochs=38 val_mae_log=0.3031
+  tabular_mlp by_hood lr=0.0003 wd=0.0001 epochs=36 val_mae_log=0.3034
+  tabular_mlp by_hood lr=0.0003 wd=0.01 epochs=36 val_mae_log=0.3035
+tabular_mlp by_hood: chose lr=0.001 wd=0.01 val_mae_log=0.3031
+  clip_b32_probe_mlp by_hood lr=0.001 wd=0.0001 epochs=15 val_mae_log=0.4609
+  clip_b32_probe_mlp by_hood lr=0.001 wd=0.01 epochs=15 val_mae_log=0.4609
+  clip_b32_probe_mlp by_hood lr=0.0003 wd=0.0001 epochs=15 val_mae_log=0.4545
+  clip_b32_probe_mlp by_hood lr=0.0003 wd=0.01 epochs=15 val_mae_log=0.4545
+clip_b32_probe_mlp by_hood: chose lr=0.0003 wd=0.01 val_mae_log=0.4545
+  clip_b32_frozen_fusion_mlp by_hood lr=0.001 wd=0.0001 epochs=13 val_mae_log=0.3101
+  clip_b32_frozen_fusion_mlp by_hood lr=0.001 wd=0.01 epochs=13 val_mae_log=0.3101
+  clip_b32_frozen_fusion_mlp by_hood lr=0.0003 wd=0.0001 epochs=19 val_mae_log=0.3070
+  clip_b32_frozen_fusion_mlp by_hood lr=0.0003 wd=0.01 epochs=19 val_mae_log=0.3070
+clip_b32_frozen_fusion_mlp by_hood: chose lr=0.0003 wd=0.01 val_mae_log=0.3070
+  clip_l14_probe_mlp by_hood lr=0.001 wd=0.0001 epochs=10 val_mae_log=0.4281
+  clip_l14_probe_mlp by_hood lr=0.001 wd=0.01 epochs=10 val_mae_log=0.4281
+  clip_l14_probe_mlp by_hood lr=0.0003 wd=0.0001 epochs=15 val_mae_log=0.4294
+  clip_l14_probe_mlp by_hood lr=0.0003 wd=0.01 epochs=15 val_mae_log=0.4294
+clip_l14_probe_mlp by_hood: chose lr=0.001 wd=0.01 val_mae_log=0.4281
+  clip_l14_frozen_fusion_mlp by_hood lr=0.001 wd=0.0001 epochs=12 val_mae_log=0.3101
+  clip_l14_frozen_fusion_mlp by_hood lr=0.001 wd=0.01 epochs=12 val_mae_log=0.3101
+  clip_l14_frozen_fusion_mlp by_hood lr=0.0003 wd=0.0001 epochs=16 val_mae_log=0.3024
+  clip_l14_frozen_fusion_mlp by_hood lr=0.0003 wd=0.01 epochs=16 val_mae_log=0.3024
+clip_l14_frozen_fusion_mlp by_hood: chose lr=0.0003 wd=0.01 val_mae_log=0.3024

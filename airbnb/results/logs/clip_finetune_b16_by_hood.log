@@ -1,0 +1,11 @@
+  self.y = torch.as_tensor(df["log_price"].to_numpy(), dtype=torch.float32)
+model=clip_finetune_b16 split=by_hood train=14915 val=4847 test=4190
+epoch 1: train_loss=0.3990 val_mae_log=0.4519 (12s)
+epoch 2: train_loss=0.3650 val_mae_log=0.5137 (11s)
+epoch 3: train_loss=0.3360 val_mae_log=0.4722 (11s)
+epoch 4: train_loss=0.2979 val_mae_log=0.4658 (11s)
+early stopping (best epoch 1)
+loaded best checkpoint (epoch 1, val_mae_log=0.4519)
+val: n=4847 mae_log=0.4519 mape=43.3% mae_gbp=112 r2=0.400 -> airbnb/results/val/clip_finetune_b16_by_hood.csv
+test: n=4190 mae_log=0.4106 mape=40.2% mae_gbp=89 r2=0.369 -> airbnb/results/clip_finetune_b16_by_hood.csv
+WALL_SECONDS=49 epochs_run=4 best_epoch=1

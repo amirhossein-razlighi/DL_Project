@@ -1,0 +1,44 @@
+[
+ {
+  "file": "audi_a4-cabriolet_2007.jpg",
+  "title": "Audi A4 Cabriolet 2007",
+  "mileage": 104000,
+  "year": 2007,
+  "price": 3275
+ },
+ {
+  "file": "seat_mii_2014.jpg",
+  "title": "SEAT Mii 2014",
+  "mileage": 14000,
+  "year": 2014,
+  "price": 5950
+ },
+ {
+  "file": "bmw_x1_2013.jpg",
+  "title": "BMW X1 2013",
+  "mileage": 70000,
+  "year": 2013,
+  "price": 11399
+ },
+ {
+  "file": "audi_q3_2014.jpg",
+  "title": "Audi Q3 2014",
+  "mileage": 54245,
+  "year": 2014,
+  "price": 15000
+ },
+ {
+  "file": "bmw_m4_2016.jpg",
+  "title": "BMW M4 2016",
+  "mileage": 46293,
+  "year": 2016,
+  "price": 37491
+ },
+ {
+  "file": "maserati_granturismo_2016.jpg",
+  "title": "Maserati Granturismo 2016",
+  "mileage": 10222,
+  "year": 2016,
+  "price": 71950
+ }
+]

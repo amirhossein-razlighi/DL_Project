@@ -1,0 +1,38 @@
+model=late_fusion_plr_b16 split=by_ad device=cuda results_dir=results
+model type=late_fusion_plr kind=both params=86.8M tab_dim=36
+train rows=42402 val rows=9062 test rows=9063
+
+
+                                                                          
+epoch 1: train_loss=0.1712 val_mae_log=0.1213 val_mape=12.7% lr=9.96e-04 (33s)
+
+                                                                          
+epoch 2: train_loss=0.0939 val_mae_log=0.1367 val_mape=14.6% lr=9.47e-04 (27s)
+
+                                                                          
+epoch 3: train_loss=0.0848 val_mae_log=0.1052 val_mape=11.4% lr=8.48e-04 (27s)
+
+                                                                          
+epoch 4: train_loss=0.0790 val_mae_log=0.0956 val_mape=9.8% lr=7.11e-04 (27s)
+
+                                                                          
+epoch 5: train_loss=0.0743 val_mae_log=0.0981 val_mape=9.3% lr=5.50e-04 (27s)
+
+                                                                          
+epoch 6: train_loss=0.0687 val_mae_log=0.0862 val_mape=8.5% lr=3.84e-04 (28s)
+
+                                                                          
+epoch 7: train_loss=0.0640 val_mae_log=0.0877 val_mape=9.0% lr=2.31e-04 (28s)
+
+                                                                          
+epoch 8: train_loss=0.0591 val_mae_log=0.0845 val_mape=8.4% lr=1.08e-04 (36s)
+
+                                                                          
+epoch 9: train_loss=0.0560 val_mae_log=0.0818 val_mape=8.3% lr=2.77e-05 (39s)
+
+                                                                           
+epoch 10: train_loss=0.0535 val_mae_log=0.0812 val_mape=8.2% lr=0.00e+00 (36s)
+loaded best checkpoint (epoch 10, val_mae_log=0.0812)
+val: n=8272 mae_log=0.0812 rmse_log=0.1181 r2=0.979 mae_gbp=1346 mape=8.2% medape=5.6%  -> results/val/late_fusion_plr_b16_by_ad.csv
+test: n=8272 mae_log=0.0827 rmse_log=0.1198 r2=0.979 mae_gbp=1365 mape=8.4% medape=5.9%  -> results/late_fusion_plr_b16_by_ad.csv
+WALL_SECONDS=331

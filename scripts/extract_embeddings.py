@@ -35,6 +35,10 @@ def build_backbone(name):
         import open_clip
         model, _, tf = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k")
         return model.eval(), tf, lambda x: torch.nn.functional.normalize(model.encode_image(x).float(), dim=-1)
+    if name == "clip_l14":
+        import open_clip
+        model, _, tf = open_clip.create_model_and_transforms("ViT-L-14", pretrained="laion2b_s32b_b82k")
+        return model.eval(), tf, lambda x: torch.nn.functional.normalize(model.encode_image(x).float(), dim=-1)
     raise ValueError(name)
 
 
@@ -78,7 +82,7 @@ def embed(name, images, device, batch_size, workers, fp16):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backbone", default="all", choices=["dinov2_s", "clip_b32", "all"])
+    ap.add_argument("--backbone", default="all", choices=["dinov2_s", "clip_b32", "clip_l14", "all"])
     ap.add_argument("--emb-dir", default=DEFAULT_EMB_DIR)
     ap.add_argument("--limit", type=int, default=None, help="smoke test: embed first N images (use another --emb-dir)")
     ap.add_argument("--force", action="store_true")

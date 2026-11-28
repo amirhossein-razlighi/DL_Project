@@ -72,9 +72,16 @@ class Data:
             vc = fit[c].fillna("Unknown").value_counts()
             self.cat_vocab.append({k: i + 1 for i, k in enumerate(sorted(k for k, n in vc.items() if n >= 20))})
         self.id_vocab = [{k: i + 1 for i, k in enumerate(sorted(fit[c].unique()))} for c in ("maker", "genmodel_id")]
-        # CLIP rows (per image)
-        emb = np.load(os.path.join(EMB_DIR, "clip_b32.npy")).astype(np.float32)
-        eidx = pd.read_parquet(os.path.join(EMB_DIR, "clip_b32_index.parquet"))["adv_id"].to_numpy()
+        self.y_mu, self.y_sd = float(fit["log_price"].mean()), float(fit["log_price"].std())
+        # CLIP rows (per image); a model may switch the embedding with set_emb (EMB_FOR)
+        self.set_emb("clip_b32")
+
+    def set_emb(self, name):
+        """Load the frozen image embedding `name` (data/emb/<name>.npy) and align it with the ads."""
+        P = self.P
+        emb = np.load(os.path.join(EMB_DIR, f"{name}.npy")).astype(np.float32)
+        eidx = pd.read_parquet(os.path.join(EMB_DIR, f"{name}_index.parquet"))["adv_id"].to_numpy()
+        self.emb_name = name
         self.A, self.I = {}, {}
         for p in ["fit"] + [q for q in ["val", "test", "ival"] if q in P]:
             d = P[p]
@@ -94,7 +101,6 @@ class Data:
         self.emb = emb
         fr = emb[self.I["fit"]["row"].to_numpy()]
         self.emb_mu, self.emb_sd = fr.mean(0), fr.std(0) + 1e-6
-        self.y_mu, self.y_sd = float(fit["log_price"].mean()), float(fit["log_price"].std())
 
     def rows(self, p, per_image):
         """Row-level tensors for partition p: dict of tensors + ad_row index + img."""
@@ -141,7 +147,7 @@ def build_model(data, cfg, use_img, use_id):
     return DeepFusion(
         n_num=len(NUMERIC_FEATURES), cat_sizes=[len(v) + 1 for v in data.cat_vocab],
         id_sizes=[len(v) + 1 for v in data.id_vocab] if use_id else None,
-        img_dim=512 if use_img else None, edges=data.edges, num_emb=cfg["num_emb"], d=cfg["d"],
+        img_dim=data.emb.shape[1] if use_img else None, edges=data.edges, num_emb=cfg["num_emb"], d=cfg["d"],
         n_layers=cfg["n_layers"], heads=cfg["heads"], ffn_mult=cfg["ffn_mult"], attn_drop=cfg["attn_drop"],
         ffn_drop=cfg["ffn_drop"], resid_drop=cfg["resid_drop"], backbone=cfg["backbone"],
         mlp_width=cfg["mlp_width"], mlp_layers=cfg["mlp_layers"], mlp_drop=cfg["mlp_drop"],
@@ -200,9 +206,11 @@ def evaluate(data, model, use_img, use_id, parts):
     return out
 
 
+EMB_FOR = {"mlp_plr_clipl14_id": "clip_l14"}  # frozen embedding per model (default clip_b32)
 MODELS = {  # name -> (use_img, use_id)
     "tabular_mlp_plr": (False, False), "ft_transformer_tabular": (False, False),
     "ft_transformer_clip": (True, False), "ft_transformer_clip_id": (True, True), "mlp_plr_clip_id": (True, True),
+    "mlp_plr_clipl14_id": (True, True),
 }
 
 
@@ -215,6 +223,7 @@ def main():
     ap.add_argument("--only", default=None, help="model name, or deep_ensemble")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--device", default="cpu", help="cpu | cuda")
+    ap.add_argument("--ens-name", default="deep_ensemble", help="deep_ensemble: output model name")
     ap.add_argument("--ens-config", default=None, help="deep_ensemble: '<model>:<config name>' (default from yaml)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
@@ -240,9 +249,11 @@ def main():
     for split in splits:
         data = Data(split, a.smoke)
         print(f"== {split}: ads { {p: len(v) for p, v in data.P.items()} } selection set = {data.sel_name}", flush=True)
-        names = list(MODELS) if a.only in (None,) else ([a.only] if a.only != "deep_ensemble" else [])
+        names = [n for n in MODELS if n not in EMB_FOR] if a.only in (None,) else ([a.only] if a.only != "deep_ensemble" else [])
         for name in names:
             use_img, use_id = MODELS[name]
+            if use_img and data.emb_name != EMB_FOR.get(name, "clip_b32"):
+                data.set_emb(EMB_FOR.get(name, "clip_b32"))
             grid = cfgs["experiments"][name]
             if a.smoke:
                 grid = grid[:1]
@@ -274,6 +285,8 @@ def main():
         if a.only == "deep_ensemble":
             mname, label = (a.ens_config or cfgs["ensemble"][split]).split(":")
             use_img, use_id = MODELS[mname]
+            if use_img and data.emb_name != EMB_FOR.get(mname, "clip_b32"):
+                data.set_emb(EMB_FOR.get(mname, "clip_b32"))
             over = next(o for o in cfgs["experiments"][mname] if o.get("label") == label)
             cfg = dict(base, **over)
             if a.smoke:
@@ -295,18 +308,18 @@ def main():
                 print(f"  seed {SEED + k}: sel_val={best:.4f} test={tm:.4f}", flush=True)
             ens = {p: np.mean(preds[p], 0) for p in preds}
             for p, is_val in [("val", True), ("test", False)]:
-                write_predictions(data.A[p]["ids"], data.A[p]["y"], ens[p], "deep_ensemble", split, val=is_val,
+                write_predictions(data.A[p]["ids"], data.A[p]["y"], ens[p], a.ens_name, split, val=is_val,
                                   results_dir=R_)
             rows.append(dict(split=split, member=f"ensemble_mean:{mname}:{label}", seed=-1,
                              official_val_mae_log=float(np.abs(ens["val"] - data.A["val"]["y"]).mean()),
                              test_mae_log=float(np.abs(ens["test"] - data.A["test"]["y"]).mean())))
-            ep = os.path.join(R_, "logs", "deep_ensemble_seeds.csv")
+            ep = os.path.join(R_, "logs", f"{a.ens_name}_seeds.csv")
             new = pd.DataFrame(rows)
             if os.path.exists(ep):
                 old = pd.read_csv(ep)
                 new = pd.concat([old[old["split"] != split], new], ignore_index=True)
             new.to_csv(ep, index=False)
-            print(f"deep_ensemble {split}: test mae log {rows[-1]['test_mae_log']:.4f}", flush=True)
+            print(f"{a.ens_name} {split}: test mae log {rows[-1]['test_mae_log']:.4f}", flush=True)
 
 
 if __name__ == "__main__":

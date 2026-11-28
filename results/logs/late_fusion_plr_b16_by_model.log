@@ -1,0 +1,39 @@
+model=late_fusion_plr_b16 split=by_model device=cuda results_dir=results
+holdout_models: 70 train genmodels held out as model-disjoint selection val
+model type=late_fusion_plr kind=both params=86.8M tab_dim=36
+train rows=42774 val rows=8120 test rows=6332
+
+
+                                                                          
+epoch 1: train_loss=0.1646 val_mae_log=0.1493 val_mape=16.0% lr=9.96e-04 (32s)
+
+                                                                          
+epoch 2: train_loss=0.0926 val_mae_log=0.1492 val_mape=15.1% lr=9.46e-04 (30s)
+
+                                                                          
+epoch 3: train_loss=0.0813 val_mae_log=0.1398 val_mape=14.8% lr=8.47e-04 (30s)
+
+                                                                          
+epoch 4: train_loss=0.0747 val_mae_log=0.1322 val_mape=13.7% lr=7.10e-04 (30s)
+
+                                                                          
+epoch 5: train_loss=0.0713 val_mae_log=0.1314 val_mape=12.8% lr=5.50e-04 (31s)
+
+                                                                          
+epoch 6: train_loss=0.0661 val_mae_log=0.1357 val_mape=14.3% lr=3.84e-04 (29s)
+
+                                                                          
+epoch 7: train_loss=0.0601 val_mae_log=0.1266 val_mape=13.1% lr=2.31e-04 (29s)
+
+                                                                          
+epoch 8: train_loss=0.0561 val_mae_log=0.1268 val_mape=13.3% lr=1.08e-04 (31s)
+
+                                                                          
+epoch 9: train_loss=0.0526 val_mae_log=0.1226 val_mape=12.5% lr=2.77e-05 (31s)
+
+                                                                           
+epoch 10: train_loss=0.0508 val_mae_log=0.1237 val_mape=12.7% lr=0.00e+00 (29s)
+loaded best checkpoint (epoch 9, val_mae_log=0.1226)
+val: n=7398 mae_log=0.0830 rmse_log=0.1204 r2=0.978 mae_gbp=1359 mape=8.3% medape=5.8%  -> results/val/late_fusion_plr_b16_by_model.csv
+test: n=5826 mae_log=0.1227 rmse_log=0.1717 r2=0.949 mae_gbp=1960 mape=12.5% medape=9.2%  -> results/late_fusion_plr_b16_by_model.csv
+WALL_SECONDS=329

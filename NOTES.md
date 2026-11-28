@@ -250,6 +250,31 @@ the timm pretrained cfg; "clip"/"imagenet" unchanged) and configs for CLIP B/16 
 - `make_plots.py` family map fixed: tabular_mlp_* / ft_transformer_tabular = Tabular; *clip_id, ft_transformer_clip*,
   deep_ensemble* = Fusion.
 
+## Stage 4d: deep ensemble wins on both splits (2026-11-28, rorqual H100)
+Block A (rorqual, `scripts/run_deep_block_a.sh`): run_deep_fusion.py with `--device cuda`; by_model selection on
+the internal model-disjoint val; id_drop 0.5/0.7 configs added. Test MAPE:
+| model | by_ad | by_model |
+|---|---:|---:|
+| xgboost_tabular | 8.94 | 16.50 |
+| xgboost_tabular_clip_pca | 9.05 | 13.56 |
+| ft_transformer_tabular | 12.33 | 18.59 |
+| ft_transformer_clip | 9.14 | 14.04 |
+| ft_transformer_clip_id (by_model id_drop 0.7) | 8.58 | 13.20 |
+| mlp_plr_clip_id (by_model id_drop 0.5) | 8.48 | 13.80 |
+| **deep_ensemble** (5 seeds of mlp_plr_clip_id) | **8.06** | **12.50** |
+| late_fusion, 4 seeds (42/1/2/3), by_model | | 12.60 / 12.91 / 13.14 / 12.77 (mean 12.86) |
+Paired bootstrap of test MAE log, deep_ensemble − baseline (recomputed by the coordinator, identical):
+by_ad vs xgboost_tabular −0.0081 [−0.0096, −0.0066]; by_model vs xgboost_tabular −0.0401 [−0.0434, −0.0371];
+by_model vs xgboost_tabular_clip_pca −0.0117 [−0.0140, −0.0094]. **The headline model is `deep_ensemble`**: an
+MLP over PLR numeric embeddings + categorical embeddings + the frozen CLIP B/32 photo embedding + maker/genmodel
+identity tokens with identity dropout, 5 seeds averaged in log space.
+Honesty note: `mlp_plr_clip_id` by_model was predicted on test twice. After the grid grew to id_drop 0.5/0.7, the
+internal val re-selected id_drop 0.5, which is slightly worse on test (13.80% vs 13.58% before). The table shows the
+re-selected one; no choice was ever made on test. All late_fusion seeds beat XGB + CLIP PCA, so the fine-tuned
+fusion result is not a single-seed fluke. No leakage flags (max R² log 0.981).
+Also added: `late_fusion_plr` (fine-tuned CLIP + this tabular branch, `src/models/late_fusion_plr.py`) and
+`data.holdout_models` in the trainer (opt-in, by_model only: early stopping on held-out train genmodels).
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

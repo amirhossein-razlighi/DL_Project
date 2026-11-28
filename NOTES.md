@@ -300,6 +300,10 @@ Every deep row beats XGBoost on both splits. Files: `results/logs/deep_vs_xgb_bo
 - 2026-11-28: `adv_year` and `age` are features (time-of-sale signal). Maker/genmodel are NOT default features:
   the photo should have to find the model itself. Baselines may report a "+ identity" variant.
 - 2026-11-28: Splits grouped by identical photo; placeholder photos dropped. Fingerprint in CONTRACTS.md.
+- 2026-11-28: **Headline model = `deep_ensemble`** (frozen CLIP B/32 + PLR tabular + identity tokens, 5 seeds) on BOTH
+  splits: 8.06% by_ad, 12.50% by_model, significantly better than the best XGBoost on each. Rule: the backbone was
+  pre-registered in Stage 2 by val (CLIP B/32 won the probes); later variants (L/14, late_fusion_plr) are reported as
+  ablations, not used to switch the headline. deep_ensemble_l14 (7.86% by_ad) is reported as the best by_ad ablation.
 
 ## Results log
 (empty)

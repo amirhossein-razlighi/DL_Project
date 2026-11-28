@@ -317,6 +317,18 @@ Many epochs peaked at 10/10, so the end-to-end models may be slightly undertrain
   `configs/late_fusion_l14_lld.yaml`): late_fusion_l14_lld test MAPE 8.2 by_ad / 12.4 by_model vs 8.3 / 12.5 with a
   flat lr. MAE-log differences of 0.0006: no measurable effect (single seed, untuned).
 
+## Side experiment: Airbnb transfer (2026-11-28, rorqual; details in `airbnb/README.md`)
+London Inside Airbnb (CC BY 4.0), 29,192 listings with a main photo, target log nightly price; splits grouped by
+host and identical photo; `by_hood` holds out whole neighbourhoods (val also neighbourhood-disjoint). Test MAPE:
+specs-only XGBoost 28.0 random / 30.2 by_hood; XGB + CLIP L/14 PCA 26.7 / 26.5; best deep by val (ensembles of
+fine-tuned CLIP late fusion) 27.9 / 26.1. Bootstrap (MAE log, deep − baseline): by_hood vs specs XGB −0.0235
+[−0.0287, −0.0183] (deep better); by_hood vs XGB + CLIP PCA −0.0006 [−0.0043, +0.0033] (tie); random vs specs XGB
+−0.0002 (tie); random vs XGB + CLIP PCA +0.0094 [+0.0058, +0.0128] (**deep worse**). Photo only is weak (40–47%).
+Same qualitative story as cars (the photo helps most on held-out groups), but deep does not beat the best trees here.
+Caveat: the PLR/identity deep tabular branch that won on cars was NOT used (plain MLP). Disclosed fix: neural inputs
+are clipped to [−5, 5] after a held-out host with an extreme listings count broke two seeds (found by looking at
+test errors; unclipped results kept in `airbnb/results/v1_unclipped/`). MAE is in listed price units.
+
 ## TODO before submission
 - Scrub cluster home paths (contain the cluster username) from rorqual logs in `results/logs/` (`/home/<user>/...` → repo-relative).
 

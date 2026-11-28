@@ -15,7 +15,7 @@ Dataset facts, cleaning decisions and the leakage fix (identical photos across a
 uv sync                                       # creates .venv (Python 3.12) with all deps
 uv run python scripts/download_dvm.py         # tables + front-view images (~1 GB) into data/raw/ (MD5-checked)
 uv run python scripts/build_splits.py         # builds data/ads_clean.parquet, images.parquet, splits.parquet
-uv run pytest tests/test_splits.py            # checks the splits fingerprint (md5 in CONTRACTS.md) and photo-group leakage
+uv run python tests/test_splits.py            # checks the splits fingerprint (md5 in CONTRACTS.md) and photo-group leakage
 ```
 Without uv: `pip install -r requirements.txt`. `build_splits.py` refuses to overwrite existing splits unless `--force`;
 never regenerate them casually, because every result depends on the exact split. Machine used: Apple M1 Pro, 16 GB;

@@ -20,32 +20,37 @@ Source: `results/tables/main_table.md`. Best value per column in bold.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | mean_baseline | 10,328 | 82.5 | 17,783 | 0.643 | 8,272 | 8,385 | 84.6 | 13,902 | 0.598 | 5,826 |
 | ridge_tabular | 3,465 | 18.8 | 7,594 | 0.180 | 8,272 | 3,203 | 19.7 | 7,907 | 0.179 | 5,826 |
-| xgboost_tabular | 1,353 | **8.9** | **2,928** | 0.087 | 8,272 | 2,410 | 16.5 | 4,834 | 0.161 | 5,826 |
+| xgboost_tabular | 1,353 | 8.9 | **2,928** | 0.087 | 8,272 | 2,410 | 16.5 | 4,834 | 0.161 | 5,826 |
 | lightgbm_tabular | 1,389 | 9.1 | 3,136 | 0.088 | 8,272 | 2,397 | 16.2 | 4,959 | 0.158 | 5,826 |
-| xgboost_tabular_id | **1,337** | 8.9 | 3,252 | **0.086** | 8,272 | 5,356 | 36.6 | 10,818 | 0.344 | 5,826 |
+| xgboost_tabular_id | **1,337** | 8.9 | 3,252 | 0.086 | 8,272 | 5,356 | 36.6 | 10,818 | 0.344 | 5,826 |
 | tabular_mlp_frozen | 2,148 | 13.3 | 4,440 | 0.128 | 8,272 | 2,230 | 15.5 | 5,181 | 0.147 | 5,826 |
+| resnet18_scratch | 4,401 | 28.8 | 8,591 | 0.260 | 8,272 |  |  |  |  |  |
 | clip_b32_probe_ridge | 4,676 | 29.3 | 8,560 | 0.275 | 8,272 | 5,236 | 37.8 | 9,652 | 0.328 | 5,826 |
 | clip_b32_probe_mlp | 3,139 | 20.5 | 5,875 | 0.194 | 8,272 | 4,844 | 35.3 | 8,794 | 0.318 | 5,826 |
 | dinov2_s_probe_ridge | 5,687 | 35.7 | 10,617 | 0.330 | 8,272 | 5,749 | 45.3 | 10,081 | 0.384 | 5,826 |
 | dinov2_s_probe_mlp | 3,375 | 21.4 | 6,705 | 0.203 | 8,272 | 5,255 | 39.0 | 9,615 | 0.345 | 5,826 |
+| clip_b32_finetune | 2,810 | 17.9 | 5,331 | 0.172 | 8,272 | 4,440 | 30.0 | 8,414 | 0.284 | 5,826 |
 | clip_b32_mileage_year_mlp | 2,254 | 13.2 | 4,743 | 0.130 | 8,272 | 4,197 | 25.4 | 8,462 | 0.246 | 5,826 |
 | dinov2_s_mileage_year_mlp | 2,506 | 14.5 | 5,475 | 0.142 | 8,272 | 4,487 | 29.2 | 8,977 | 0.270 | 5,826 |
 | clip_b32_frozen_fusion_mlp | 1,506 | 9.4 | 3,248 | 0.092 | 8,272 | 2,143 | 13.9 | 4,638 | 0.133 | 5,826 |
-| xgboost_tabular_clip_pca | 1,411 | 9.0 | 3,046 | 0.088 | 8,272 | **1,922** | **13.6** | **3,924** | **0.132** | 5,826 |
+| xgboost_tabular_clip_pca | 1,411 | 9.0 | 3,046 | 0.088 | 8,272 | 1,922 | 13.6 | **3,924** | 0.132 | 5,826 |
 | xgboost_tabular_dinov2_pca | 1,455 | 9.5 | 3,154 | 0.092 | 8,272 | 2,225 | 14.9 | 4,506 | 0.146 | 5,826 |
-| late_fusion | 1,553 | 9.4 | 3,408 | 0.092 | 8,272 |  |  |  |  |  |
+| tabular_mlp_plr | 1,469 | 9.5 | 3,433 | 0.091 | 8,272 | 2,610 | 17.9 | 5,446 | 0.171 | 5,826 |
+| ft_transformer_tabular | 2,001 | 12.3 | 4,016 | 0.120 | 8,272 |  |  |  |  |  |
+| mlp_plr_clip_id | 1,396 | **8.5** | 3,060 | **0.083** | 8,272 | 1,957 | 13.6 | 4,232 | 0.130 | 5,826 |
+| late_fusion | 1,553 | 9.4 | 3,408 | 0.092 | 8,272 | **1,864** | **12.6** | 3,952 | **0.122** | 5,826 |
 
 Figures: `results/figures/summary_ladder.png`, `summary_seen_vs_unseen.png`.
 
 ## Auto-generated comparisons
 
-- Best image only model by_ad: clip_b32_probe_mlp (MAPE 20.5%) vs xgboost_tabular (8.9%).
-- Best image only model by_model: clip_b32_probe_mlp (MAPE 35.3%) vs xgboost_tabular (16.5%).
+- Best image only model by_ad: clip_b32_finetune (MAPE 17.9%) vs xgboost_tabular (8.9%).
+- Best image only model by_model: clip_b32_finetune (MAPE 30.0%) vs xgboost_tabular (16.5%).
 - Best image + mileage/year model by_ad: clip_b32_mileage_year_mlp (MAPE 13.2%) vs xgboost_tabular (8.9%).
 - Best image + mileage/year model by_model: clip_b32_mileage_year_mlp (MAPE 25.4%) vs xgboost_tabular (16.5%).
-- Lowest test MAPE by_ad: xgboost_tabular (8.9%).
-- Lowest test MAPE by_model: xgboost_tabular_clip_pca (13.6%); xgboost_tabular: 16.5%.
-- Degradation from by_ad to by_model (MAPE points): clip_b32_probe_mlp +14.7, xgboost_tabular +7.6.
+- Lowest test MAPE by_ad: mlp_plr_clip_id (8.5%); xgboost_tabular: 8.9%.
+- Lowest test MAPE by_model: late_fusion (12.6%); xgboost_tabular: 16.5%.
+- Degradation from by_ad to by_model (MAPE points): clip_b32_finetune +12.0, xgboost_tabular +7.6.
 - Photo added value by_ad: 1 of 3 comparisons show a significant MAE log reduction, 1 a significant increase (95% bootstrap CI).
 
 ## Photo added value

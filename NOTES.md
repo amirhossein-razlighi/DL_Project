@@ -337,6 +337,15 @@ test errors; unclipped results kept in `airbnb/results/v1_unclipped/`). MAE is i
   [−0.0006, +0.0079] (tie). So with the right tabular branch, deep beats specs-only trees on both Airbnb splits and
   ties the best photo-augmented trees; it does not beat them outright.
 
+## Public showcase (2026-11-29)
+- Project page (GitHub Pages, `docs/`): https://amirhossein-razlighi.github.io/DL_Project/ (site, charts, Grad-CAM,
+  3-min narrated video `docs/assets/video/demo.mp4`, built by `video/`, Kokoro-82M TTS in a separate env).
+- Live demo, in the browser (`docs/demo.html`): frozen CLIP B/32 encoder (fp16 ONNX) + the demo price heads via
+  onnxruntime-web; weights at https://huggingface.co/AmirHossein-razlighi/used-car-price-onnx. Dynamic int8 failed
+  parity (median price error 12%), so fp16 ships (max 0.24% vs torch). Browser prices match Python on the examples.
+- `space/` (Gradio Space bundle) is unused: Hugging Face now needs PRO for Gradio Spaces on free CPU.
+- The site shows a curated subset (the full ladder is in this file and in the results table).
+
 ## Decisions log
 - 2026-11-28: Repo root = this folder (layout of `car-price-mm/`). uv for env. Front-view subset first.
 - 2026-11-28: New-car price (Price_table/Trim_table) is NOT in the default features (it's a different kind of

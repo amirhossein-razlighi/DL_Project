@@ -1,0 +1,7 @@
+{
+  "name": "node-check",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Headless check of docs/assets/js/demo.js preprocessing + the ONNX models against the Python reference",
+  "dependencies": { "jpeg-js": "0.4.4", "onnxruntime-node": "1.31.1" }
+}

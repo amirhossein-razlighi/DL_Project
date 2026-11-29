@@ -18,7 +18,8 @@ import torch
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO_ROOT = os.path.dirname(HERE)
+# Repo checkout: demo/app.py with src/ one level up. Deploy bundle (scripts/build_space.py): app.py next to src/.
+REPO_ROOT = HERE if os.path.isdir(os.path.join(HERE, "src")) else os.path.dirname(HERE)
 sys.path.insert(0, REPO_ROOT)
 from src.explain.gradcam import eval_transform, gradcam_maps, overlay  # noqa: E402
 from src.models.probes import MLP  # noqa: E402
@@ -26,7 +27,8 @@ from src.train import load_checkpoint  # noqa: E402
 
 torch.set_num_threads(max(1, min(8, os.cpu_count() or 1)))
 DEVICE = torch.device("cpu")  # CPU only: the GPU is used for training
-DEFAULT_CAM_CKPT = os.path.join(REPO_ROOT, "checkpoints/clip_b32_finetune_by_ad/best.pt")
+DEFAULT_CAM_CKPT = os.environ.get("CAM_CKPT") or os.path.join(REPO_ROOT, "checkpoints/clip_b32_finetune_by_ad/best.pt")
+DEFAULT_PROBE_DIR = os.environ.get("PROBE_DIR") or os.path.join(REPO_ROOT, "checkpoints/demo")
 MILEAGE_MAX, YEAR_MIN, YEAR_MAX = 300_000, 2000, 2018  # range the heads were trained on (a few outliers clipped)
 PHOTO_ONLY, PHOTO_MY = "photo_only", "photo_mileage_year"
 MODEL_LABEL = {PHOTO_ONLY: "photo only (frozen CLIP ViT-B/32 + MLP)",
@@ -200,20 +202,34 @@ class Demo:
 
 
 FOOTER = """---
-**About.** Trained on the DVM-CAR dataset (UK used-car adverts, mostly 2018; registration years 2000-2018; prices are
-2018 £). The models were trained on **background-removed front-view** photos (a car on a white background), so a normal
+**About.** Trained on the [DVM-CAR](https://deepvisualmarketing.github.io/) dataset (UK used-car adverts, mostly 2018;
+registration years 2000-2018; prices are 2018 £; CC BY-NC 4.0, non-commercial use only). The models were trained on **background-removed front-view** photos (a car on a white background), so a normal
 phone photo with a street or driveway behind it is out of distribution and the estimate will be less reliable.
 Typical error is the test MAPE on held-out adverts of cars seen in training (photo only 20.5%, photo + mileage + year
-13.2%); for car models never seen in training it is much worse (35% / 25%). This is a course project, not a valuation."""
+13.2%); for car models never seen in training it is much worse (35% / 25%). This is a course project, not a valuation.
+Code: [github.com/amirhossein-razlighi/DL_Project](https://github.com/amirhossein-razlighi/DL_Project)."""
+
+CSS = """
+.price h2 { font-size: 3rem; line-height: 1.1; margin: 0.2em 0; }
+.price p { font-size: 1.05rem; opacity: 0.8; }
+"""
+
+
+def examples_dir():
+    for d in (os.path.join(HERE, "examples"), os.path.join(HERE, "demo", "examples")):
+        if os.path.exists(os.path.join(d, "examples.json")):
+            return d
+    return os.path.join(HERE, "examples")
 
 
 def build_ui(demo):
     import gradio as gr
-    ex_dir = os.path.join(HERE, "examples")
+    ex_dir = examples_dir()
     manifest = json.load(open(os.path.join(ex_dir, "examples.json"))) if os.path.exists(os.path.join(ex_dir, "examples.json")) else []
-    with gr.Blocks(title="Car price from a photo") as ui:
-        gr.Markdown("# Car price from a photo\nUpload a car photo (best: front view). Optionally add mileage **and** "
-                    "registration year for a more accurate estimate.")
+    with gr.Blocks(title="Used-car price from a photo") as ui:
+        gr.Markdown("# Used-car price from a photo\nUpload a car photo (best: a front view on a white background) and get "
+                    "an estimated UK used-car price. Add mileage **and** registration year for a more accurate estimate. "
+                    "Or just click an example below.")
         with gr.Row():
             with gr.Column():
                 img = gr.Image(label="Car photo", type="pil", sources=["upload", "webcam"], image_mode=None)
@@ -221,10 +237,11 @@ def build_ui(demo):
                 year = gr.Number(label="Registration year (optional)", value=None, precision=0)
                 btn = gr.Button("Predict price", variant="primary")
             with gr.Column():
-                price = gr.Markdown("### Predicted price will appear here")
+                price = gr.Markdown("### Predicted price will appear here", elem_classes=["price"])
                 notes = gr.Markdown()
                 cam = gr.Image(label="Grad-CAM: what the model looked at", interactive=False)
         if manifest:
+            gr.Markdown("**Examples** (test-set adverts; click one, then press *Predict price*)")
             gr.Examples(examples=[[os.path.join(ex_dir, m["file"]), m["mileage"], m["year"]] for m in manifest],
                         example_labels=[f'{m["title"]} (true £{m["price"]:,})' for m in manifest],
                         inputs=[img, mileage, year], cache_examples=False)
@@ -237,13 +254,16 @@ def build_ui(demo):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cam-ckpt", default=DEFAULT_CAM_CKPT, help="image checkpoint for Grad-CAM (default: fine-tuned CLIP)")
-    ap.add_argument("--probe-dir", default=os.path.join(REPO_ROOT, "checkpoints/demo"))
-    ap.add_argument("--port", type=int, default=7860)
+    ap.add_argument("--probe-dir", default=DEFAULT_PROBE_DIR)
+    ap.add_argument("--port", type=int, default=None, help="default: $GRADIO_SERVER_PORT or 7860")
     ap.add_argument("--share", action="store_true")
     a = ap.parse_args()
     demo = Demo(a.probe_dir, a.cam_ckpt)
     print(f"[demo] models loaded in {demo.startup_s:.1f}s; Grad-CAM: {'none' if demo.cam_model is None else demo.cam_path}", flush=True)
-    build_ui(demo).launch(server_port=a.port, share=a.share)
+    on_space = bool(os.environ.get("SPACE_ID"))  # Hugging Face Spaces: bind all interfaces
+    ui = build_ui(demo).queue(max_size=16, default_concurrency_limit=1)  # Grad-CAM hooks are not re-entrant
+    ui.launch(server_name="0.0.0.0" if on_space else None, server_port=a.port, share=a.share,
+              css=CSS, show_error=True)
 
 
 if __name__ == "__main__":

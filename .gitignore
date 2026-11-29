@@ -22,3 +22,8 @@ __pycache__/
 # demo video work dirs
 video/build/
 video/.venv-tts/
+
+# in-browser demo: ONNX exports, local test copies, node deps
+demo_web/build/
+demo_web/node_check/node_modules/
+docs/assets/models/

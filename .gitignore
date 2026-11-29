@@ -18,3 +18,7 @@ __pycache__/
 # local tooling
 .DS_Store
 /logs/
+
+# demo video work dirs
+video/build/
+video/.venv-tts/

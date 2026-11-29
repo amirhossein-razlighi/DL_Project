@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" data-demo-url="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Price from Photo: deep fusion vs XGBoost</title>
+<meta name="description" content="How much of a used car's price can deep models recover from its photo, and does vision add anything beyond the specs? A multimodal deep learning project on DVM-CAR.">
+<meta property="og:title" content="How much of a used car's price can a deep model read from its photo?">
+<meta property="og:description" content="Deep fusion of CLIP photo embeddings and specs beats XGBoost on seen and unseen car models.">
+<meta property="og:image" content="assets/img/banner.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Sections"><div class="wrap">
+  <span class="brand">Car price from photo</span>
+  <a href="#problem">Problem</a><a href="#data">Data</a><a href="#leakage">Leakage</a><a href="#model">Model</a>
+  <a href="#results">Results</a><a href="#sees">Grad-CAM</a><a href="#scaling">Backbones</a><a href="#airbnb">Airbnb</a>
+  <a href="#video">Video</a><a href="#demo">Try it</a>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">Theme</button>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">Graduate Deep Learning project</p>
+  <h1>Can a network read a car's <span class="hl">price</span> from its photo?</h1>
+  <p class="lead">Yes, a good part of it. Fusing a CLIP photo embedding with the listing specs in one deep model beats a tuned XGBoost on the specs, and the gap is largest on car models the network has never seen.</p>
+  <div class="btns">
+    <a class="btn primary" href="#demo" data-demo>Live demo</a>
+    <a class="btn" href="https://github.com/amirhossein-razlighi/DL_Project">Code</a>
+    <a class="btn" href="#video">Video</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>8.94 <span class="arrow">&rarr;</span> 8.06</b><span>test MAPE %, seen car models (XGBoost &rarr; ours)</span></div>
+    <div class="stat"><b>16.50 <span class="arrow">&rarr;</span> 12.50</b><span>test MAPE %, unseen car models (XGBoost &rarr; ours)</span></div>
+    <div class="stat"><b>62.4%</b><span>of unseen-model ads: fusion closer than XGBoost</span></div>
+    <div class="stat"><b>55,147</b><span>UK used-car ads, 681 car models</span></div>
+  </div>
+</div></header>
+
+<main id="main">
+<section id="problem"><div class="wrap">
+  <p class="eyebrow">The problem</p>
+  <h2>Price is in the pixels. But how much?</h2>
+  <p class="lead">A buyer glances at a front photo and already has a feeling: badge, grille, headlights, age. We ask it as a measurable question.</p>
+  <div class="card" style="margin-top:22px;font-size:1.15rem"><b>How much of a used car's price can deep models recover from its photo, and does vision add anything beyond the specs?</b></div>
+  <p>The reference is <b>XGBoost on the specs</b> (maker, car model, age, mileage, engine, body type, and so on). Everything else has to beat it, and we test on two kinds of car: models seen during training, and <b>car models held out entirely</b>. For the unseen ones a model cannot just look up "this exact model costs about X", so the photo has to carry real signal.</p>
+</div></section>
+
+<section id="data" class="alt"><div class="wrap">
+  <p class="eyebrow">The data</p>
+  <h2>55,147 real UK adverts, one front photo each</h2>
+  <p class="lead">DVM-CAR (Deep Visual Marketing): background-removed front-view photos joined to the advert table. Target is log price.</p>
+  <ul class="facts">
+    <li><b>55,147</b> cleaned ads</li><li><b>60,527</b> photos</li><li><b>62</b> makers</li><li><b>681</b> car models</li><li>price <b>&pound;995 to &pound;135,000</b></li>
+  </ul>
+  <div class="photos">
+    <figure class="photo"><img src="assets/img/cars/car00.jpg" alt="Front view of a 2008 Fiat Grande Punto" loading="lazy" width="320" height="320"><figcaption><b>Fiat Grande Punto</b>2008, 93,200 mi<br><span class="price">&pound;1,195</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car01.jpg" alt="Front view of a 2006 Audi A6 Saloon" loading="lazy" width="320" height="320"><figcaption><b>Audi A6 Saloon</b>2006, 90,000 mi<br><span class="price">&pound;3,395</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car02.jpg" alt="Front view of a 2014 Renault Captur" loading="lazy" width="320" height="320"><figcaption><b>Renault Captur</b>2014, 49,581 mi<br><span class="price">&pound;7,492</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car03.jpg" alt="Front view of a 2013 Volkswagen Passat" loading="lazy" width="320" height="320"><figcaption><b>Volkswagen Passat</b>2013, 59,000 mi<br><span class="price">&pound;9,990</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car04.jpg" alt="Front view of a 2016 Ford Focus" loading="lazy" width="320" height="320"><figcaption><b>Ford Focus</b>2016, 10,453 mi<br><span class="price">&pound;12,490</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car05.jpg" alt="Front view of a 2014 Volvo XC60" loading="lazy" width="320" height="320"><figcaption><b>Volvo XC60</b>2014, 60,000 mi<br><span class="price">&pound;14,995</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car06.jpg" alt="Front view of a 2017 Jaguar XE" loading="lazy" width="320" height="320"><figcaption><b>Jaguar XE</b>2017, 14,572 mi<br><span class="price">&pound;24,960</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car07.jpg" alt="Front view of a 2014 BMW M4" loading="lazy" width="320" height="320"><figcaption><b>BMW M4</b>2014, 30,000 mi<br><span class="price">&pound;32,999</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car08.jpg" alt="Front view of a 2017 Land Rover Discovery" loading="lazy" width="320" height="320"><figcaption><b>Land Rover Discovery</b>2017, 10,549 mi<br><span class="price">&pound;46,990</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car09.jpg" alt="Front view of a 2017 Maserati Ghibli" loading="lazy" width="320" height="320"><figcaption><b>Maserati Ghibli</b>2017, 2,000 mi<br><span class="price">&pound;59,995</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car10.jpg" alt="Front view of a 2015 Porsche 911" loading="lazy" width="320" height="320"><figcaption><b>Porsche 911</b>2015, 5,546 mi<br><span class="price">&pound;87,950</span></figcaption></figure>
+    <figure class="photo"><img src="assets/img/cars/car11.jpg" alt="Front view of a 2016 Bentley Bentayga" loading="lazy" width="320" height="320"><figcaption><b>Bentley Bentayga</b>2016, 16,200 mi<br><span class="price">&pound;125,995</span></figcaption></figure>
+  </div>
+  <p class="small muted">Photos and prices from DVM-CAR (CC BY-NC 4.0), shown here for a non-commercial course project. Credit: <a href="https://deepvisualmarketing.github.io/">Deep Visual Marketing</a>. Examples are a seeded random pick, one per price band.</p>
+</div></section>
+
+<section id="leakage"><div class="wrap">
+  <p class="eyebrow">The leakage trap</p>
+  <h2>Relisted cars would have leaked into the test set</h2>
+  <div class="grid2">
+    <div>
+      <p><b>283 photo files were shared by 652 ads</b>: the same car relisted by the same seller. A naive random split would put one ad in train and its twin in test, and the model could simply remember the photo.</p>
+      <p>So every split is <b>grouped by identical photo</b>. We then evaluate on two splits, each answering a different question.</p>
+    </div>
+    <div class="card">
+      <span class="tag">by_ad &middot; random, seen car models</span>
+      <div class="split-bar" role="img" aria-label="by_ad: test ads drawn from the same car models as training"><div class="tr" style="flex:7">train</div><div class="va" style="flex:1.5">val</div><div class="te" style="flex:1.5">test</div></div>
+      <p class="small muted" style="margin-top:-6px">Same car models appear on both sides. 8,272 test ads.</p>
+      <span class="tag">by_model &middot; 82 car models held out, unseen models</span>
+      <div class="split-bar" role="img" aria-label="by_model: 82 car models appear only in test"><div class="tr" style="flex:7">train</div><div class="va" style="flex:1.5">val</div><div class="held" style="flex:1.5">unseen</div></div>
+      <p class="small muted" style="margin-top:-6px;margin-bottom:0">Test car models never seen in training. 5,826 test ads.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="model" class="alt"><div class="wrap">
+  <p class="eyebrow">Our model</p>
+  <h2>One network that reads the specs and looks at the photo</h2>
+  <div class="card" style="margin:24px 0">
+    <div class="arch">
+      <div class="col">
+        <div class="node img"><b>Front photo</b><small>frozen CLIP ViT-B/32 &rarr; 512-d embedding</small></div>
+        <div class="node tab"><b>Numeric specs</b><small>age, mileage, engine, size &hellip; each through a PLR (periodic) embedding</small></div>
+        <div class="node tab"><b>Categorical specs</b><small>body type, fuel, gearbox, colour &hellip; learned embeddings</small></div>
+        <div class="node idn"><b>Identity tokens</b><small>maker and car model, with identity dropout</small></div>
+      </div>
+      <div class="arr" aria-hidden="true">&rarr;</div>
+      <div class="col"><div class="node"><b>Concatenate &rarr; MLP</b><small>fuse everything, regress log price</small></div></div>
+      <div class="arr" aria-hidden="true">&rarr;</div>
+      <div class="col"><div class="node out"><b>Deep ensemble</b><small>5 seeds, averaged in log space &rarr; price in &pound;</small></div></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Identity dropout</h3><p style="margin:0">During training the maker and car-model tokens are randomly replaced by UNKNOWN. The network learns to lean on the photo when the identity is missing, which is exactly the situation for a car model it has never seen.</p></div>
+    <div class="card"><h3>End-to-end variants</h3><p style="margin:0">We also fine-tune the CLIP image tower (B/32, B/16, L/14) jointly with a tabular branch, "late fusion". It reaches 12.6 to 13.1 % on unseen models over 4 seeds, and 8.05 % on seen models with CLIP L/14.</p></div>
+  </div>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <p class="eyebrow">Results</p>
+  <h2>Deep fusion beats XGBoost on both splits</h2>
+  <p class="lead">Test MAPE in %, lower is better. Switch between seen and unseen car models.</p>
+  <div class="card" data-chart="headline">
+    <div class="tabs" role="group" aria-label="Choose split"></div>
+    <div class="bars"></div>
+  </div>
+  <div class="grid2" style="margin-top:36px;align-items:start">
+    <div>
+      <h3>Is the gap real? Paired bootstrap</h3>
+      <p class="muted">Difference in test MAE of log price, deep ensemble minus baseline, with 95 % confidence intervals. Left of the dashed line means the deep model is better; every interval is clear of zero.</p>
+      <div class="forest" id="forest" aria-label="Bootstrap confidence intervals"></div>
+    </div>
+    <div>
+      <h3>Where the photo helps</h3>
+      <p class="muted">Share of test ads where the fusion model's price is closer to the truth than XGBoost's.</p>
+      <div class="donuts">
+        <div class="donut" data-pct="47.9"><svg viewBox="0 0 140 140" role="img" aria-label="47.9 percent of seen-model ads"><circle class="bg" cx="70" cy="70" r="56"/><circle class="fg" cx="70" cy="70" r="56"/></svg><div class="pct">47.9%</div><div class="small muted">seen models</div></div>
+        <div class="donut" data-pct="62.4"><svg viewBox="0 0 140 140" role="img" aria-label="62.4 percent of unseen-model ads"><circle class="bg" cx="70" cy="70" r="56"/><circle class="fg" cx="70" cy="70" r="56"/></svg><div class="pct">62.4%</div><div class="small muted">unseen models</div></div>
+      </div>
+      <p class="small muted" style="margin-top:6px">The photo helps most when the car model is new. (Fine-tuned late-fusion model vs XGBoost.)</p>
+    </div>
+  </div>
+  <p class="small muted">Headline model: the deep ensemble (frozen CLIP B/32). XGBoost + CLIP features is the strongest tree model with a photo. The end-to-end bar is one seed, fine-tuned CLIP B/16 with the same tabular branch.</p>
+</div></section>
+
+<section id="sees" class="alt"><div class="wrap">
+  <p class="eyebrow">What the network sees</p>
+  <h2>Badge, grille and headlights</h2>
+  <div class="grid2" style="align-items:start">
+    <div>
+      <p>Grad-CAM on the fine-tuned CLIP model: red marks pixels that push the predicted price up. Attention lands on the <b>badge, grille and headlights</b>, the same cues a human uses to place a car.</p>
+      <p>The worst errors are mostly not hard cars but <b>badly cropped photos</b>: a car shoved into a corner of the frame leaves the network nothing to look at.</p>
+      <p class="small muted">Panels are the best, worst and typical test ads of the photo-only fine-tuned CLIP B/32 model.</p>
+    </div>
+    <img class="shot" src="assets/img/gradcam.jpg" alt="Grid of 16 front photos with Grad-CAM heat maps, concentrated on badge, grille and headlights; the worst predictions are badly cropped photos" loading="lazy">
+  </div>
+</div></section>
+
+<section id="scaling"><div class="wrap">
+  <p class="eyebrow">Bigger backbones</p>
+  <h2>Photo only: scale the vision model, error falls</h2>
+  <p class="lead">No specs at all, just the picture. Fine-tuning and a bigger CLIP both help, on seen and unseen car models.</p>
+  <div class="card" data-chart="scaling">
+    <div class="tabs" role="group" aria-label="Choose split"></div>
+    <div class="bars"></div>
+  </div>
+  <p class="small muted">Test MAPE %, photo only. Adding just mileage and year to a frozen CLIP photo embedding gets 13.2 % on seen models.</p>
+</div></section>
+
+<section id="airbnb" class="alt"><div class="wrap">
+  <p class="eyebrow">Does it transfer?</p>
+  <h2>The same recipe on London Airbnb listings</h2>
+  <p class="lead">29,192 listings with a main photo (Inside Airbnb, CC BY 4.0), predicting nightly price on <b>held-out neighbourhoods</b>.</p>
+  <div class="card" data-chart="airbnb"><div class="bars"></div></div>
+  <p class="small muted">Test MAPE %, held-out neighbourhoods. The deep model clearly beats specs-only XGBoost and is on par with XGBoost + CLIP features (statistically a tie). Splits are grouped by host and identical photo.</p>
+</div></section>
+
+<section id="video"><div class="wrap">
+  <p class="eyebrow">Demo video</p>
+  <h2>See it in action</h2>
+  <div class="video-box">
+    <video id="demo-video" controls preload="metadata" poster="assets/video/poster.png" style="width:100%;height:100%">
+      <source src="assets/video/demo.mp4" type="video/mp4">
+    </video>
+    <div id="video-ph" class="placeholder" hidden><b>Demo video coming soon</b><br><span class="small">It will play here once assets/video/demo.mp4 is added.</span></div>
+  </div>
+</div></section>
+
+<section id="demo" class="alt"><div class="wrap cta">
+  <p class="eyebrow">Try it</p>
+  <h2>Upload a car photo, get a price</h2>
+  <p class="lead" style="margin:0 auto">Drop in a front-view photo and the specs, and the model returns a price estimate.</p>
+  <div class="btns" style="justify-content:center"><a class="btn primary" href="#demo" data-demo>Open the live demo</a>
+  <a class="btn" href="https://github.com/amirhossein-razlighi/DL_Project">Run it locally</a></div>
+  <p id="demo-pending" class="small muted">The hosted demo link will appear here once it is published.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Credits.</b> Course project by a team of 4, graduate Deep Learning course.</p>
+  <p>Car data: <a href="https://deepvisualmarketing.github.io/">DVM-CAR, Deep Visual Marketing</a>, CC BY-NC 4.0 (non-commercial use). Airbnb data: <a href="https://insideairbnb.com/get-the-data/">Inside Airbnb</a>, London, CC BY 4.0. Vision backbone: CLIP. Baseline: XGBoost.</p>
+  <p>Numbers on this page come from the repository: <code>results/tables/main_table.md</code>, <code>results/logs/deep_vs_xgb_bootstrap*.csv</code>, <code>airbnb/README.md</code>, <code>NOTES.md</code>. Single test split per setting; see the code repository for the full ladder of baselines.</p>
+</div></footer>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

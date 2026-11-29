@@ -1,0 +1,98 @@
+[
+ {
+  "file": "assets/img/cars/car00.jpg",
+  "maker": "Fiat",
+  "model": "Grande Punto",
+  "price": 1195,
+  "year": 2008,
+  "miles": 93200
+ },
+ {
+  "file": "assets/img/cars/car01.jpg",
+  "maker": "Audi",
+  "model": "A6 Saloon",
+  "price": 3395,
+  "year": 2006,
+  "miles": 90000
+ },
+ {
+  "file": "assets/img/cars/car02.jpg",
+  "maker": "Renault",
+  "model": "Captur",
+  "price": 7492,
+  "year": 2014,
+  "miles": 49581
+ },
+ {
+  "file": "assets/img/cars/car03.jpg",
+  "maker": "Volkswagen",
+  "model": "Passat",
+  "price": 9990,
+  "year": 2013,
+  "miles": 59000
+ },
+ {
+  "file": "assets/img/cars/car04.jpg",
+  "maker": "Ford",
+  "model": "Focus",
+  "price": 12490,
+  "year": 2016,
+  "miles": 10453
+ },
+ {
+  "file": "assets/img/cars/car05.jpg",
+  "maker": "Volvo",
+  "model": "XC60",
+  "price": 14995,
+  "year": 2014,
+  "miles": 60000
+ },
+ {
+  "file": "assets/img/cars/car06.jpg",
+  "maker": "Jaguar",
+  "model": "XE",
+  "price": 24960,
+  "year": 2017,
+  "miles": 14572
+ },
+ {
+  "file": "assets/img/cars/car07.jpg",
+  "maker": "BMW",
+  "model": "M4",
+  "price": 32999,
+  "year": 2014,
+  "miles": 30000
+ },
+ {
+  "file": "assets/img/cars/car08.jpg",
+  "maker": "Land Rover",
+  "model": "Discovery",
+  "price": 46990,
+  "year": 2017,
+  "miles": 10549
+ },
+ {
+  "file": "assets/img/cars/car09.jpg",
+  "maker": "Maserati",
+  "model": "Ghibli",
+  "price": 59995,
+  "year": 2017,
+  "miles": 2000
+ },
+ {
+  "file": "assets/img/cars/car10.jpg",
+  "maker": "Porsche",
+  "model": "911",
+  "price": 87950,
+  "year": 2015,
+  "miles": 5546
+ },
+ {
+  "file": "assets/img/cars/car11.jpg",
+  "maker": "Bentley",
+  "model": "Bentayga",
+  "price": 125995,
+  "year": 2016,
+  "miles": 16200
+ }
+]

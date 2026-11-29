@@ -8,7 +8,7 @@
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)
 [![Data: CC BY-NC 4.0](https://img.shields.io/badge/data-CC%20BY--NC%204.0-lightgrey.svg)](#data-and-credits)
-[![Live demo](https://img.shields.io/badge/live%20demo-coming%20soon-brightgreen.svg)](#demo)
+[![Live demo](https://img.shields.io/badge/live%20demo-in%20your%20browser-brightgreen.svg)](https://amirhossein-razlighi.github.io/DL_Project/demo.html)
 [![Project page](https://img.shields.io/badge/project%20page-online-blue.svg)](https://amirhossein-razlighi.github.io/DL_Project/)
 
 </div>
@@ -73,7 +73,7 @@ leads with the headline and keeps the honest framing: where a model does not bea
 
 ## Demo
 
-Live demo: _coming soon_. Project page (with charts and video): <https://amirhossein-razlighi.github.io/DL_Project/>.
+Live demo, running entirely in your browser (ONNX + onnxruntime-web, weights at <https://huggingface.co/AmirHossein-razlighi/used-car-price-onnx>): <https://amirhossein-razlighi.github.io/DL_Project/demo.html>. Project page (with charts and video): <https://amirhossein-razlighi.github.io/DL_Project/>.
 To run the demo app locally:
 ```bash
 uv run python scripts/train_demo_probes.py     # once, ~1 min on CPU; writes checkpoints/demo/

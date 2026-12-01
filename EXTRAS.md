@@ -162,7 +162,10 @@ car of a *different* car model. Increase in test MAE(log):
 | late fusion (fine-tuned CLIP B/32 / L/14) | +440% (L/14) | +150% / +226% |
 
 The frozen-feature models use the photo about as much as XGBoost with CLIP features. The end-to-end fine-tuned models lean much
-harder on the photo, which also makes them more fragile to a wrong photo.
+harder on the photo, which also makes them more fragile to a wrong photo. Across all by_ad test cars, the `deep_ensemble`
+prediction moves towards the price of the car in the swapped photo, with slope 0.12 in log space. The largest single changes are
+about ×3, e.g. the specs of a £14k Ford EcoSport shown with a Range Rover photo go from £13.1k to £40.2k
+(`results/presentation/figures/photo_swap_by_ad.png`).
 
 ## 4. Data efficiency and uncertainty
 
@@ -176,6 +179,19 @@ hyper-parameters:
 calibrated on val (by_ad) / `ival` (by_model). Coverage on by_model test: 0.813 / 0.916 / 0.959 at the 0.8 / 0.9 / 0.95 targets.
 A median 90% interval is about ±27% of the price on unseen models. Scaling by the 5-seed spread does *not* narrow them: the seed
 spread is a weak error signal (Spearman 0.20 / 0.11). The GNN's neighbour dispersion (section 1) is the better signal.
+
+## 5. Presentation assets
+
+[`results/presentation/`](results/presentation/README.md) holds slide-ready material with a suggested slide order:
+- the GNN architecture drawn on a real car, the learned car graph (t-SNE of the keys with retrieval edges) and ego-graphs of what
+  the model attended to;
+- animations (MP4 + GIF) of the GNN pricing unseen cars, and of the key space organising itself by price during training;
+- sample predictions of every model on random cars per price decile, as a figure and a slideshow;
+- the photo-swap counterfactual as a figure and a video.
+
+Licence plates are blurred in every photo shown (`scripts/plate_blur.py`).
+
+<p align="center"><img src="results/presentation/figures/gnn_ego_graphs_by_model.png" width="95%" alt="Ego-graphs of the retrieval GNN on unseen car models"></p>
 
 ## Reproduce
 
@@ -202,4 +218,7 @@ uv run python scripts/latent_map.py --split by_model --device cuda              
 uv run python scripts/photo_reliance_uncertainty.py --device cuda
 uv run python scripts/data_efficiency.py --device cuda
 uv run python scripts/make_extras_figures.py
+# presentation assets (results/presentation/)
+uv run python scripts/gnn_viz_export.py --split by_model --device cuda          # and by_ad; ~40 min each on a shared H100
+uv run python scripts/make_presentation_assets.py                               # CPU; needs ffmpeg for the MP4s
 ```

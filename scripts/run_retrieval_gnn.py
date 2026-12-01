@@ -140,7 +140,8 @@ def predict(model, g, p, bs=2048, attention=False):
     return pred
 
 
-def train(g, cfg, seed, verbose=False):
+def train(g, cfg, seed, verbose=False, on_epoch=None):
+    """on_epoch(epoch, model): optional callback after each epoch (visualisation only; does not affect training)."""
     set_seed(seed)
     model = make_model(g, cfg)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["wd"])
@@ -175,6 +176,8 @@ def train(g, cfg, seed, verbose=False):
             tot += loss.item() * len(b)
         v = float(np.abs(predict(model, g, g.sel) - g.T[g.sel]["y_log"]).mean())
         curve.append(dict(epoch=ep + 1, train_loss=tot / n, sel_val_mae_log=v, sec=time.time() - t0))
+        if on_epoch is not None:
+            on_epoch(ep + 1, model)
         if verbose:
             print(f"    ep{ep + 1:3d} loss={tot / n:.4f} sel_val={v:.4f} ({time.time() - t0:.0f}s)", flush=True)
         if v < best - 1e-5:

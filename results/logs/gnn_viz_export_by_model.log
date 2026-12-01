@@ -1,0 +1,24 @@
+== by_model [clip_l14]: candidate pool (fit) = 38890 ads; selection set = ival; fit=38890, val=7398, test=5826, ival=3033
+  epoch 1 snapshot
+  epoch 2 snapshot
+  epoch 3 snapshot
+  epoch 4 snapshot
+  epoch 5 snapshot
+  epoch 6 snapshot
+  epoch 7 snapshot
+  epoch 8 snapshot
+  epoch 9 snapshot
+  epoch 10 snapshot
+  epoch 11 snapshot
+  epoch 12 snapshot
+  epoch 13 snapshot
+  epoch 14 snapshot
+  epoch 15 snapshot
+  epoch 16 snapshot
+  epoch 17 snapshot
+  epoch 18 snapshot
+  epoch 19 snapshot
+  epoch 20 snapshot
+  epoch 21 snapshot
+t-SNE on (10903, 256)
+by_model: test mae_log of this retrained member 0.1243; wrote results/presentation/data/gnn_viz_by_model.npz

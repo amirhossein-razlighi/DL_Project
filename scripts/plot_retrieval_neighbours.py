@@ -10,6 +10,7 @@ Output: results/figures/extras_retrieval_neighbours_<split>.png
 """
 import argparse
 import os
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -19,6 +20,8 @@ import pandas as pd  # noqa: E402
 from PIL import Image  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from plate_blur import blur_plates  # noqa: E402
 
 
 def main():
@@ -42,7 +45,7 @@ def main():
     fig, axes = plt.subplots(rows, a.top + 1, figsize=(2.6 * (a.top + 1), 2.55 * rows))
 
     def show(ax, adv, title, color="black"):
-        ax.imshow(Image.open(os.path.join(ROOT, first[adv])).convert("RGB"))
+        ax.imshow(blur_plates(np.asarray(Image.open(os.path.join(ROOT, first[adv])).convert("RGB"))))  # display only
         ax.set_title(title, fontsize=7.5, color=color)
         ax.axis("off")
 

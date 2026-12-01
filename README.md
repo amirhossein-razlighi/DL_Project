@@ -26,6 +26,7 @@ Test MAPE in %, lower is better (`results/tables/main_table.md`).
 | XGBoost on specs (baseline) | 8.94 | 16.50 |
 | XGBoost + CLIP photo features | 9.05 | 13.56 |
 | **Deep ensemble** (ours) | **8.06** | **12.50** |
+| Retrieval graph attention network (extra, [`EXTRAS.md`](EXTRAS.md)) | 7.78 | 12.33 |
 
 - The deep ensemble beats XGBoost on both splits. Paired bootstrap of test MAE (log price), deep minus baseline, 95 % CI:
   seen vs XGBoost **-0.0081 [-0.0096, -0.0066]**; unseen vs XGBoost -0.0401 [-0.0434, -0.0371]; unseen vs XGBoost + CLIP
@@ -69,6 +70,30 @@ leads with the headline and keeps the honest framing: where a model does not bea
 
 <p align="center">
 <img src="docs/assets/img/gradcam.jpg" alt="Grad-CAM heat maps on front photos, concentrated on badge, grille and headlights" width="70%">
+</p>
+
+## Extras: retrieval GNN, foundation models, explainability
+
+Added on top of the main study, with the same rules (val-only tuning, one test prediction per final model). Details, honesty notes
+and commands in [`EXTRAS.md`](EXTRAS.md); slide-ready figures, GIFs and videos in [`results/presentation/`](results/presentation/README.md).
+
+- **Retrieval-augmented graph attention network.** Each car attends over its nearest *training* cars in a learned key space and
+  reads their prices, as an appraiser would look at comparables. 5-seed ensemble: **7.78 %** seen / **12.33 %** unseen. That is
+  better than `deep_ensemble` on seen models (bootstrap CI excludes zero) and level on unseen models. Shuffling the neighbours'
+  prices at test time pushes the error to 67 %, so the model really uses the graph. Every prediction comes with the comparable cars
+  it used, and their price spread flags uncertain predictions.
+- **Foundation models as appraisers.** Zero-shot CLIP (price prompts) reaches Spearman 0.72. Qwen3-VL-8B, given the photo and the
+  specs, is 48–49 % MAPE: general world knowledge is 4–6× worse than the trained model. As a recogniser, Qwen3-VL names the make
+  from the photo for 88.6 % of ads. Feeding its answers to the deep model did not help (a negative result, reported).
+- **Explainability and robustness.** CLIP concept probes of the residuals (XGBoost under-prices cars that *look* luxurious, the
+  deep model much less), photo-swap reliance, t-SNE of the learned representation, conformal prediction intervals (0.96 coverage
+  at a 0.95 target on unseen models) and data-efficiency curves (deep wins from 10 % of the data on).
+
+<p align="center">
+<img src="results/presentation/figures/gnn_architecture_by_model.png" alt="Retrieval graph attention network: a query car, its retrieved training neighbours with prices and attention, and the prediction" width="95%">
+</p>
+<p align="center">
+<img src="results/presentation/video/gnn_retrieval_by_model_car3.gif" alt="Animation: the GNN retrieves comparable training cars for an unseen car model and reads their prices" width="80%">
 </p>
 
 ## Demo
@@ -115,7 +140,8 @@ Deep tabular fusion models (`mlp_plr_clip_id`, `deep_ensemble`, ...) come from `
 (`--split by_ad|by_model`, `--only <name or deep_ensemble>`, `--device cpu|cuda`; see its docstring), configured by
 `configs/deep_fusion.yaml`; the other end-to-end configs (`late_fusion_b16`, `late_fusion_l14`, `late_fusion_plr_*`,
 `clip_b16_finetune`, `clip_l14_finetune`) run with `src.train` exactly like the rows above. The paired bootstrap is
-`scripts/deep_vs_xgb_bootstrap.py`.
+`scripts/deep_vs_xgb_bootstrap.py`. The extras (retrieval GNN, CLIP / VLM appraisers, explainability, uncertainty,
+presentation assets) each have their command in [`EXTRAS.md`](EXTRAS.md#reproduce).
 
 Notes: `run_baselines.py`, `run_probes.py`, `run_frozen_fusion.py` accept `--smoke` (tiny run, temp results dir) and
 `--results-dir`; `run_frozen_fusion.py` also takes `--part all|mlp|xgb`. `src.train` takes `--smoke`,
@@ -148,13 +174,15 @@ data/          (gitignored) raw tables/images, parquet files, data/emb/ embeddin
 configs/       one YAML per experiment
 src/           data, baselines, models, explain (Grad-CAM), train.py (image and fusion trainer), evaluate.py
 scripts/       runnable entry points (above)
-results/       prediction CSVs, tables/, figures/, logs/, metrics/
+results/       prediction CSVs, tables/, figures/, logs/, metrics/, presentation/ (slide figures, GIFs, videos)
+vlm/           vision-language-model experiments (separate env, own README)
 airbnb/        London Airbnb transfer experiment (own README)
 demo/          Gradio demo app
 docs/          project web page (GitHub Pages) and make_assets.py
 report/        results_summary.md (generated)
 tests/         split leakage and metric tests
 NOTES.md       decisions and results log        CONTRACTS.md   data and file formats
+EXTRAS.md      retrieval GNN, foundation models, explainability, uncertainty
 ```
 Further reading: [`NOTES.md`](NOTES.md) (every decision and result, including negative ones), [`CONTRACTS.md`](CONTRACTS.md),
 [`airbnb/README.md`](airbnb/README.md).

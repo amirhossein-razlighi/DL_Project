@@ -1,0 +1,6 @@
+   split                              space  knn10_mae_log_all  knn10_mae_log_test
+by_model   frozen CLIP B/32 photo embedding             0.2121              0.1884
+by_model learned deep-fusion representation             0.0940              0.1004
+split                              space  knn10_mae_log_all  knn10_mae_log_test
+by_ad   frozen CLIP B/32 photo embedding             0.2161              0.2290
+by_ad learned deep-fusion representation             0.0853              0.0935

@@ -3,7 +3,8 @@
     uv run python scripts/make_extras_figures.py
 
 Reads results/tables/photo_reliance.csv, results/tables/data_efficiency.csv, results/vlm/*.csv and the prediction files, and
-writes results/figures/extras_photo_reliance.png, extras_data_efficiency.png and extras_vlm_appraiser.png.
+writes results/figures/extras_photo_reliance.png, extras_data_efficiency.png, extras_vlm_appraiser.png and (from
+results/tables/retrieval_gnn_ablation_<split>.csv) extras_retrieval_ablation.png.
 """
 import os
 import sys
@@ -112,7 +113,38 @@ def vlm_appraiser():
     print(t.round(2).to_string(index=False))
 
 
+def retrieval_ablation():
+    fs = [os.path.join(R, "tables", f"retrieval_gnn_ablation_{s}.csv") for s in ("by_ad", "by_model")]
+    if not all(os.path.exists(f) for f in fs):
+        return
+    t = pd.concat([pd.read_csv(f) for f in fs])
+    fig, ax = plt.subplots(1, 3, figsize=(15, 4.3), gridspec_kw={"width_ratios": [1, 1, 1.1]})
+    for a, split in zip(ax[:2], ["by_ad", "by_model"]):
+        s = t[(t.split == split) & (t.group == "labels")].reset_index(drop=True)
+        a.bar(range(len(s)), s["mape"], color=[DEEP] + ["#BDBDBD"] * (len(s) - 1))
+        for i, r in s.iterrows():
+            a.text(i, r["mape"] + 0.3, f"{r['mape']:.1f}%", ha="center", fontsize=8)
+        a.set_xticks(range(len(s)), [x.replace("neighbour ", "neighbour\n").replace("random ", "random\n") for x in s["intervention"]],
+                     fontsize=8)
+        a.set(ylabel="test MAPE (%)", title=SPLIT_TITLE[split])
+    for split, c in [("by_ad", DEEP), ("by_model", "#1565C0")]:
+        s = t[(t.split == split) & (t.group == "k")].sort_values("k")
+        k_tr = int(t[(t.split == split) & (t.intervention == "as trained")]["k"].iloc[0])
+        ax[2].plot(s["k"], s["mape"], "o-", color=c, label=f"{split} (trained with k={k_tr})")
+        ax[2].plot([k_tr], s[s.k == k_tr]["mape"], "*", color=c, ms=13)
+    ax[2].set_xscale("log", base=2)
+    ax[2].set(xlabel="neighbours retrieved at test time (k)", ylabel="test MAPE (%)", title="number of neighbours")
+    ax[2].legend(fontsize=8, frameon=False)
+    ax[2].grid(alpha=0.3)
+    fig.suptitle("Retrieval GNN, test-time interventions on the trained model: it reads the neighbours' prices", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(os.path.join(F, "extras_retrieval_ablation.png"), dpi=160)
+    plt.close(fig)
+    print(t.round(3).to_string(index=False))
+
+
 if __name__ == "__main__":
     photo_reliance()
     data_efficiency()
     vlm_appraiser()
+    retrieval_ablation()

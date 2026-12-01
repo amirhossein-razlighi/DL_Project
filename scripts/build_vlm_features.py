@@ -4,7 +4,8 @@
 
 Per image row (aligned with data/emb/clip_b32_index.parquet), the ad-level VLM outputs are encoded as:
   - CLIP B/32 TEXT embedding of "a photo of a {make} {model}" (L2-normalised; same space as the CLIP image embedding),
-  - one-hot of the VLM's segment (budget / mainstream / premium / luxury / sports / unknown),
+  - one-hot of the VLM's segment (budget / mainstream / premium / luxury / sports; anything else = all zeros, since a
+    near-constant column would explode under the per-dimension standardisation of the deep model),
   - log of the VLM's photo-only price guess (NaN -> 0) and a parsed flag.
 Writes data/emb/clip_b32_vlm.npy (= [CLIP image | VLM features]) and data/emb/vlm_only.npy (= VLM features only), with the
 same index as clip_b32. These are frozen inputs; no label is used. The VLM saw only the photo (zero-shot).
@@ -19,7 +20,7 @@ import torch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EMB = os.path.join(ROOT, "data", "emb")
-SEG = ["budget", "mainstream", "premium", "luxury", "sports", "unknown"]
+SEG = ["budget", "mainstream", "premium", "luxury", "sports"]  # anything else (e.g. "unknown", 1 ad) = all zeros
 
 
 def main():

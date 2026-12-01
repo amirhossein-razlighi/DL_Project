@@ -1,0 +1,28 @@
+== by_model [clip_l14]: candidate pool (fit) = 38890 ads; selection set = ival; fit=38890, val=7398, test=5826, ival=3033
+  by_model as trained                   k= 32: mae_log=0.1323 mape=13.98%
+  by_model neighbour prices shuffled    k= 32: mae_log=0.3171 mape=37.07%
+  by_model neighbour prices removed     k= 32: mae_log=0.3106 mape=36.24%
+  by_model random neighbours            k= 32: mae_log=0.1384 mape=14.72%
+  by_model k at test time               k=  1: mae_log=0.1383 mape=14.65%
+  by_model k at test time               k=  2: mae_log=0.1355 mape=14.33%
+  by_model k at test time               k=  4: mae_log=0.1337 mape=14.14%
+  by_model k at test time               k=  8: mae_log=0.1329 mape=14.04%
+  by_model k at test time               k= 16: mae_log=0.1324 mape=13.99%
+  by_model k at test time               k= 32: mae_log=0.1323 mape=13.98%
+  by_model k at test time               k= 64: mae_log=0.1324 mape=13.99%
+  by_model k at test time               k=128: mae_log=0.1324 mape=13.99%
+wrote results/tables/retrieval_gnn_ablation_by_model.csv
+== by_ad [clip_l14]: candidate pool (fit) = 38603 ads; selection set = val; fit=38603, val=8272, test=8272
+  by_ad as trained                   k= 64: mae_log=0.0801 mape=8.18%
+  by_ad neighbour prices shuffled    k= 64: mae_log=0.5574 mape=66.67%
+  by_ad neighbour prices removed     k= 64: mae_log=0.5529 mape=66.14%
+  by_ad random neighbours            k= 64: mae_log=0.1015 mape=10.26%
+  by_ad k at test time               k=  1: mae_log=0.0906 mape=9.27%
+  by_ad k at test time               k=  2: mae_log=0.0841 mape=8.60%
+  by_ad k at test time               k=  4: mae_log=0.0811 mape=8.29%
+  by_ad k at test time               k=  8: mae_log=0.0796 mape=8.13%
+  by_ad k at test time               k= 16: mae_log=0.0792 mape=8.09%
+  by_ad k at test time               k= 32: mae_log=0.0795 mape=8.12%
+  by_ad k at test time               k= 64: mae_log=0.0801 mape=8.18%
+  by_ad k at test time               k=128: mae_log=0.0807 mape=8.24%
+wrote results/tables/retrieval_gnn_ablation_by_ad.csv

@@ -101,7 +101,7 @@ def main():
     ticks = np.log([2000, 5000, 10000, 20000, 50000])
     cb.set_ticks(ticks, labels=["£2k", "£5k", "£10k", "£20k", "£50k"])
     who = "test ads = UNSEEN car models (black edge)" if a.split == "by_model" else "test ads"
-    fig.suptitle(f"t-SNE of {len(tr)} training ads + {is_test.sum()} {who}; colour = price", fontsize=11)
+    fig.suptitle(f"t-SNE of {len(tr)} training ads + {is_test.sum()} {who}; colour = price", fontsize=11, y=1.04)
     fig.savefig(os.path.join(ROOT, "results", "figures", f"extras_latent_map_{a.split}.png"), dpi=150, bbox_inches="tight")
     print(pd.DataFrame(rows).round(4).to_string(index=False))
 

@@ -1,0 +1,3 @@
+split,space,knn10_mae_log_all,knn10_mae_log_test
+by_model,frozen CLIP B/32 photo embedding,0.21213113677617854,0.18843806098300706
+by_model,learned deep-fusion representation,0.09404941165596516,0.10036901312859656

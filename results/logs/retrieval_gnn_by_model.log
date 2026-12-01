@@ -1,0 +1,19 @@
+== by_model [clip_b32]: candidate pool (fit) = 38890 ads; selection set = ival; fit=38890, val=7398, test=5826, ival=3033
+  retrieval_gnn by_model k32_gm05_id05: sel_val=0.1382 epochs=21 (2.9 min)
+  retrieval_gnn by_model k32_gm1_id05: sel_val=0.1362 epochs=21 (3.9 min)
+  retrieval_gnn by_model k32_gm0_id05: sel_val=0.1381 epochs=23 (4.2 min)
+  retrieval_gnn by_model k64_gm1_id05: sel_val=0.1422 epochs=22 (4.6 min)
+  retrieval_gnn by_model k32_gm05_id05_lr1e3: sel_val=0.1374 epochs=37 (6.4 min)
+  retrieval_gnn by_model k32_gm1_id05_lr1e3: sel_val=0.1350 epochs=28 (4.8 min)
+  retrieval_gnn by_model k32_gm1_id07_lr1e3: sel_val=0.1367 epochs=21 (3.7 min)
+  retrieval_gnn by_model k16_gm1_id05_lr1e3: sel_val=0.1310 epochs=32 (4.8 min)
+== by_model [clip_l14]: candidate pool (fit) = 38890 ads; selection set = ival; fit=38890, val=7398, test=5826, ival=3033
+  retrieval_gnn by_model l14_k32_gm05_id05_lr1e3: sel_val=0.1225 epochs=27 (5.1 min)
+  retrieval_gnn by_model l14_k32_gm1_id05_lr1e3: sel_val=0.1254 epochs=21 (4.1 min)
+retrieval_gnn by_model: chose l14_k32_gm05_id05_lr1e3 sel_val=0.1225 | test mae_log=0.1310 mape=13.50% r2=0.944
+  seed 42: sel_val=0.1249
+  seed 43: sel_val=0.1190
+  seed 44: sel_val=0.1237
+  seed 45: sel_val=0.1227
+  seed 46: sel_val=0.1277
+retrieval_gnn_ensemble by_model (l14_k32_gm05_id05_lr1e3): test mae_log=0.1200 mape=12.33% r2=0.954

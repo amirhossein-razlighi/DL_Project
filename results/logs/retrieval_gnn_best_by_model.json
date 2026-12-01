@@ -1,0 +1,11 @@
+{
+ "label": "l14_k32_gm05_id05_lr1e3",
+ "sel_val": 0.12248047946612772,
+ "cfg": {
+  "label": "l14_k32_gm05_id05_lr1e3",
+  "emb": "clip_l14",
+  "p_gm": 0.5,
+  "id_drop": 0.5,
+  "lr": 0.001
+ }
+}

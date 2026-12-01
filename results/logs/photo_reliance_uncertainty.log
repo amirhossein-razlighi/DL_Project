@@ -1,0 +1,33 @@
+  deep_ensemble member 42: sel_val=0.0841 test=0.0834 swapped=0.1721
+  deep_ensemble member 43: sel_val=0.0834 test=0.0834 swapped=0.1702
+  deep_ensemble member 44: sel_val=0.0826 test=0.0827 swapped=0.1666
+  deep_ensemble member 45: sel_val=0.0842 test=0.0848 swapped=0.1795
+  deep_ensemble member 46: sel_val=0.0832 test=0.0830 swapped=0.1676
+by_ad: re-trained deep_ensemble test MAE log 0.0789 (committed results/deep_ensemble_by_ad.csv: 0.0789)
+split                                                      model  mae_log  mae_log_swapped
+by_ad deep_ensemble (frozen CLIP B/32 + PLR + identity, 5 seeds)   0.0789           0.1669
+by_ad                                   xgboost_tabular_clip_pca   0.0877           0.1889
+by_ad                               late_fusion_l14 (end to end)   0.0814           0.4396
+  deep_ensemble member 42: sel_val=0.1231 test=0.1314 swapped=0.1928
+  deep_ensemble member 43: sel_val=0.1320 test=0.1262 swapped=0.2018
+  deep_ensemble member 44: sel_val=0.1327 test=0.1256 swapped=0.2047
+  deep_ensemble member 45: sel_val=0.1374 test=0.1297 swapped=0.2055
+  deep_ensemble member 46: sel_val=0.1292 test=0.1229 swapped=0.1857
+by_model: re-trained deep_ensemble test MAE log 0.1207 (committed results/deep_ensemble_by_model.csv: 0.1207)
+   split                                                      model  mae_log  mae_log_swapped
+   by_ad deep_ensemble (frozen CLIP B/32 + PLR + identity, 5 seeds)   0.0789           0.1669
+   by_ad                                   xgboost_tabular_clip_pca   0.0877           0.1889
+   by_ad                               late_fusion_l14 (end to end)   0.0814           0.4396
+by_model deep_ensemble (frozen CLIP B/32 + PLR + identity, 5 seeds)   0.1207           0.1930
+by_model                                   xgboost_tabular_clip_pca   0.1292           0.2024
+by_model                                   late_fusion (end to end)   0.1228           0.3066
+by_model                               late_fusion_l14 (end to end)   0.1233           0.4019
+   split                                                      model  mae_log  mae_log_swapped  delta_mae_log  relative_increase_pct
+   by_ad deep_ensemble (frozen CLIP B/32 + PLR + identity, 5 seeds)   0.0789           0.1669         0.0880               111.5977
+   by_ad                                   xgboost_tabular_clip_pca   0.0877           0.1889         0.1012               115.4862
+   by_ad                               late_fusion_l14 (end to end)   0.0814           0.4396         0.3582               439.9303
+by_model deep_ensemble (frozen CLIP B/32 + PLR + identity, 5 seeds)   0.1207           0.1930         0.0723                59.8905
+by_model                                   xgboost_tabular_clip_pca   0.1292           0.2024         0.0732                56.6257
+by_model                                   late_fusion (end to end)   0.1228           0.3066         0.1838               149.6848
+by_model                               late_fusion_l14 (end to end)   0.1233           0.4019         0.2786               225.9032
+DONE

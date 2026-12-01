@@ -1,0 +1,92 @@
+split  frac  n_train                    model   mape  mae_log  mape_sd
+by_ad  0.05     1930 deep (single seed, mean) 13.501    0.132    0.188
+by_ad  0.05     1930   deep (3-seed ensemble) 12.997    0.127      NaN
+by_ad  0.05     1930          xgboost_tabular 13.986    0.135      NaN
+by_ad  0.05     1930 xgboost_tabular_clip_pca 13.510    0.131      NaN
+split  frac  n_train                    model   mape  mae_log  mape_sd
+by_ad   0.1     3860 deep (single seed, mean) 11.255    0.110    0.124
+by_ad   0.1     3860   deep (3-seed ensemble) 10.778    0.106      NaN
+by_ad   0.1     3860          xgboost_tabular 12.167    0.119      NaN
+by_ad   0.1     3860 xgboost_tabular_clip_pca 12.082    0.118      NaN
+split  frac  n_train                    model   mape  mae_log  mape_sd
+by_ad  0.25     9651 deep (single seed, mean) 10.000    0.098    0.023
+by_ad  0.25     9651   deep (3-seed ensemble)  9.538    0.094      NaN
+by_ad  0.25     9651          xgboost_tabular 10.589    0.103      NaN
+by_ad  0.25     9651 xgboost_tabular_clip_pca 10.507    0.103      NaN
+split  frac  n_train                    model  mape  mae_log  mape_sd
+by_ad   0.5    19302 deep (single seed, mean) 9.252    0.090    0.065
+by_ad   0.5    19302   deep (3-seed ensemble) 8.819    0.086      NaN
+by_ad   0.5    19302          xgboost_tabular 9.575    0.094      NaN
+by_ad   0.5    19302 xgboost_tabular_clip_pca 9.683    0.095      NaN
+split  frac  n_train                    model  mape  mae_log  mape_sd
+by_ad   1.0    38603 deep (single seed, mean) 8.509    0.083    0.067
+by_ad   1.0    38603   deep (3-seed ensemble) 8.121    0.079      NaN
+by_ad   1.0    38603          xgboost_tabular 8.942    0.087      NaN
+by_ad   1.0    38603 xgboost_tabular_clip_pca 8.987    0.088      NaN
+   split  frac  n_train                    model   mape  mae_log  mape_sd
+by_model  0.05     2096 deep (single seed, mean) 18.375    0.171    0.095
+by_model  0.05     2096   deep (3-seed ensemble) 17.700    0.165      NaN
+by_model  0.05     2096          xgboost_tabular 17.628    0.168      NaN
+by_model  0.05     2096 xgboost_tabular_clip_pca 17.553    0.168      NaN
+   split  frac  n_train                    model   mape  mae_log  mape_sd
+by_model   0.1     4192 deep (single seed, mean) 16.621    0.156    1.267
+by_model   0.1     4192   deep (3-seed ensemble) 15.863    0.149      NaN
+by_model   0.1     4192          xgboost_tabular 16.849    0.162      NaN
+by_model   0.1     4192 xgboost_tabular_clip_pca 16.259    0.157      NaN
+   split  frac  n_train                    model   mape  mae_log  mape_sd
+by_model  0.25    10481 deep (single seed, mean) 15.609    0.145    0.785
+by_model  0.25    10481   deep (3-seed ensemble) 14.859    0.138      NaN
+by_model  0.25    10481          xgboost_tabular 16.498    0.159      NaN
+by_model  0.25    10481 xgboost_tabular_clip_pca 14.704    0.144      NaN
+   split  frac  n_train                    model   mape  mae_log  mape_sd
+by_model   0.5    20962 deep (single seed, mean) 13.943    0.133    0.253
+by_model   0.5    20962   deep (3-seed ensemble) 13.235    0.127      NaN
+by_model   0.5    20962          xgboost_tabular 16.745    0.162      NaN
+by_model   0.5    20962 xgboost_tabular_clip_pca 13.867    0.134      NaN
+   split  frac  n_train                    model   mape  mae_log  mape_sd
+by_model   1.0    41923 deep (single seed, mean) 13.311    0.128    0.347
+by_model   1.0    41923   deep (3-seed ensemble) 12.743    0.122      NaN
+by_model   1.0    41923          xgboost_tabular 16.286    0.159      NaN
+by_model   1.0    41923 xgboost_tabular_clip_pca 13.255    0.129      NaN
+   split  frac  n_train                    model   mape  mae_log  mape_sd
+   by_ad  0.05     1930 deep (single seed, mean) 13.501    0.132    0.188
+   by_ad  0.05     1930   deep (3-seed ensemble) 12.997    0.127      NaN
+   by_ad  0.05     1930          xgboost_tabular 13.986    0.135      NaN
+   by_ad  0.05     1930 xgboost_tabular_clip_pca 13.510    0.131      NaN
+   by_ad  0.10     3860 deep (single seed, mean) 11.255    0.110    0.124
+   by_ad  0.10     3860   deep (3-seed ensemble) 10.778    0.106      NaN
+   by_ad  0.10     3860          xgboost_tabular 12.167    0.119      NaN
+   by_ad  0.10     3860 xgboost_tabular_clip_pca 12.082    0.118      NaN
+   by_ad  0.25     9651 deep (single seed, mean) 10.000    0.098    0.023
+   by_ad  0.25     9651   deep (3-seed ensemble)  9.538    0.094      NaN
+   by_ad  0.25     9651          xgboost_tabular 10.589    0.103      NaN
+   by_ad  0.25     9651 xgboost_tabular_clip_pca 10.507    0.103      NaN
+   by_ad  0.50    19302 deep (single seed, mean)  9.252    0.090    0.065
+   by_ad  0.50    19302   deep (3-seed ensemble)  8.819    0.086      NaN
+   by_ad  0.50    19302          xgboost_tabular  9.575    0.094      NaN
+   by_ad  0.50    19302 xgboost_tabular_clip_pca  9.683    0.095      NaN
+   by_ad  1.00    38603 deep (single seed, mean)  8.509    0.083    0.067
+   by_ad  1.00    38603   deep (3-seed ensemble)  8.121    0.079      NaN
+   by_ad  1.00    38603          xgboost_tabular  8.942    0.087      NaN
+   by_ad  1.00    38603 xgboost_tabular_clip_pca  8.987    0.088      NaN
+by_model  0.05     2096 deep (single seed, mean) 18.375    0.171    0.095
+by_model  0.05     2096   deep (3-seed ensemble) 17.700    0.165      NaN
+by_model  0.05     2096          xgboost_tabular 17.628    0.168      NaN
+by_model  0.05     2096 xgboost_tabular_clip_pca 17.553    0.168      NaN
+by_model  0.10     4192 deep (single seed, mean) 16.621    0.156    1.267
+by_model  0.10     4192   deep (3-seed ensemble) 15.863    0.149      NaN
+by_model  0.10     4192          xgboost_tabular 16.849    0.162      NaN
+by_model  0.10     4192 xgboost_tabular_clip_pca 16.259    0.157      NaN
+by_model  0.25    10481 deep (single seed, mean) 15.609    0.145    0.785
+by_model  0.25    10481   deep (3-seed ensemble) 14.859    0.138      NaN
+by_model  0.25    10481          xgboost_tabular 16.498    0.159      NaN
+by_model  0.25    10481 xgboost_tabular_clip_pca 14.704    0.144      NaN
+by_model  0.50    20962 deep (single seed, mean) 13.943    0.133    0.253
+by_model  0.50    20962   deep (3-seed ensemble) 13.235    0.127      NaN
+by_model  0.50    20962          xgboost_tabular 16.745    0.162      NaN
+by_model  0.50    20962 xgboost_tabular_clip_pca 13.867    0.134      NaN
+by_model  1.00    41923 deep (single seed, mean) 13.311    0.128    0.347
+by_model  1.00    41923   deep (3-seed ensemble) 12.743    0.122      NaN
+by_model  1.00    41923          xgboost_tabular 16.286    0.159      NaN
+by_model  1.00    41923 xgboost_tabular_clip_pca 13.255    0.129      NaN
+DONE

@@ -38,7 +38,7 @@ HOLDOUT_FRAC = 0.12
 class Data:
     """All tensors for one split. `fit` = rows used for training, `sel` = selection val (+ official val, test)."""
 
-    def __init__(self, split, smoke=False):
+    def __init__(self, split, smoke=False, train_frac=None):
         ads = pd.read_parquet(os.path.join(REPO_ROOT, "data/ads_clean.parquet"))
         splits = pd.read_parquet(os.path.join(REPO_ROOT, "data/splits.parquet"))
         col = SPLIT_COLS[split]
@@ -46,6 +46,8 @@ class Data:
         P = {p: df[df[col] == p].reset_index(drop=True) for p in PARTS}
         if smoke:
             P["train"] = P["train"].sample(500, random_state=SEED).reset_index(drop=True)
+        if train_frac:  # data-efficiency experiments only (scripts/data_efficiency.py); default None = all train ads
+            P["train"] = P["train"].sample(frac=train_frac, random_state=SEED).reset_index(drop=True)
         if split == "by_model":  # internal model-disjoint validation inside train
             gms = np.array(sorted(P["train"]["genmodel_id"].unique()))
             rng = np.random.default_rng(SEED)
@@ -206,11 +208,13 @@ def evaluate(data, model, use_img, use_id, parts):
     return out
 
 
-EMB_FOR = {"mlp_plr_clipl14_id": "clip_l14"}  # frozen embedding per model (default clip_b32)
+EMB_FOR = {"mlp_plr_clipl14_id": "clip_l14",
+           "mlp_plr_clip_vlm_id": "clip_b32_vlm", "mlp_plr_vlm_id": "vlm_only"}  # VLM features: scripts/build_vlm_features.py  # frozen embedding per model (default clip_b32)
 MODELS = {  # name -> (use_img, use_id)
     "tabular_mlp_plr": (False, False), "ft_transformer_tabular": (False, False),
     "ft_transformer_clip": (True, False), "ft_transformer_clip_id": (True, True), "mlp_plr_clip_id": (True, True),
     "mlp_plr_clipl14_id": (True, True),
+    "mlp_plr_clip_vlm_id": (True, True), "mlp_plr_vlm_id": (True, True),
 }
 
 

@@ -64,3 +64,11 @@ experiments:
     - {label: mlp_id_id05, backbone: mlp, d: 16, lr: 0.001, id_drop: 0.5}
     - {label: mlp_id_id07, backbone: mlp, d: 16, lr: 0.001, id_drop: 0.7}
     - {label: mlp_ple_id_d32_do3, backbone: mlp, d: 32, mlp_width: 1024, mlp_drop: 0.3, num_emb: ple, lr: 0.001, wd: 0.0001, id_drop: 0.4, epochs: 60, patience: 15}
+  mlp_plr_clip_vlm_id:  # frozen CLIP B/32 image + VLM (Qwen3-VL-8B, photo only, zero-shot) recognition features
+    - {label: mlp_id, backbone: mlp, d: 16, lr: 0.001, id_drop: 0.4}
+    - {label: mlp_id_id05, backbone: mlp, d: 16, lr: 0.001, id_drop: 0.5}
+    - {label: mlp_id_id07, backbone: mlp, d: 16, lr: 0.001, id_drop: 0.7}
+    - {label: mlp_ple_id_d32_do3, backbone: mlp, d: 32, mlp_width: 1024, mlp_drop: 0.3, num_emb: ple, lr: 0.001, wd: 0.0001, id_drop: 0.4, epochs: 60, patience: 15}
+  mlp_plr_vlm_id:       # ablation: VLM recognition features instead of the CLIP image embedding
+    - {label: mlp_id, backbone: mlp, d: 16, lr: 0.001, id_drop: 0.4}
+    - {label: mlp_id_id05, backbone: mlp, d: 16, lr: 0.001, id_drop: 0.5}

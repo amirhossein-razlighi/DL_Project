@@ -1,0 +1,31 @@
+split,model,kind,mape
+by_ad,"Qwen3-VL-8B
+zero-shot
+photo",vlm,49.40593711698162
+by_ad,"Qwen3-VL-8B
+zero-shot
+photo + specs",vlm,47.83067731288288
+by_ad,"CLIP B/32
+zero-shot
+(calibrated)",vlm,54.15211272602863
+by_ad,"XGBoost
+specs",shallow,9.022561998206694
+by_ad,"XGBoost
++ CLIP PCA",shallow,9.15434949824805
+by_ad,"deep_ensemble
+(ours)",deep,8.25838402611303
+by_model,"Qwen3-VL-8B
+zero-shot
+photo",vlm,54.36088640792043
+by_model,"Qwen3-VL-8B
+zero-shot
+photo + specs",vlm,49.18227711629431
+by_model,"CLIP B/32
+zero-shot
+(calibrated)",vlm,45.44325174083188
+by_model,"XGBoost
+specs",shallow,16.654332560755044
+by_model,"XGBoost
++ CLIP PCA",shallow,13.887614926514852
+by_model,"deep_ensemble
+(ours)",deep,12.736825170215191

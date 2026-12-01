@@ -1,0 +1,48 @@
+# Settings for scripts/run_retrieval_gnn.py (retrieval-augmented graph attention). Encoder = the mlp_plr_clip_id branch
+# of configs/deep_fusion.yaml (PLR d16, 3x512 MLP, identity dropout, one frozen CLIP B/32 token). Selection on val only.
+base:
+  num_emb: plr
+  d_tok: 16
+  mlp_width: 512
+  mlp_layers: 3
+  mlp_drop: 0.2
+  id_drop: 0.4
+  p_img: 0.1
+  plr_sigma: 0.1
+  d: 256          # node / key dimension
+  k: 32           # neighbours per query
+  pred_hidden: 512
+  dropout: 0.1
+  emb: clip_b32   # frozen image embedding of the node (clip_b32 | clip_l14)
+  p_gm: 0.0       # probability that a training query may not see neighbours of its own genmodel
+  lr: 0.0003
+  wd: 0.00001
+  batch_size: 512
+  epochs: 40
+  patience: 8
+ensemble_seeds: 5
+grid:
+  by_ad:
+    - {label: k32_gm0_lr3e4, p_gm: 0.0, lr: 0.0003}
+    - {label: k32_gm0_lr1e3, p_gm: 0.0, lr: 0.001}
+    - {label: k32_gm05_lr3e4, p_gm: 0.5, lr: 0.0003}
+    - {label: k64_gm0_lr3e4, k: 64, p_gm: 0.0, lr: 0.0003}
+    # round 2 of the grid (added after round 1 showed lr 1e-3 > 3e-4 on val); selection still on val only
+    - {label: k16_gm0_lr1e3, k: 16, p_gm: 0.0, lr: 0.001}
+    - {label: k64_gm0_lr1e3, k: 64, p_gm: 0.0, lr: 0.001}
+    - {label: k32_gm025_lr1e3, p_gm: 0.25, lr: 0.001}
+    - {label: k32_gm0_lr1e3_wd1e4, p_gm: 0.0, lr: 0.001, wd: 0.0001}
+    - {label: l14_k32_gm0_lr1e3, emb: clip_l14, p_gm: 0.0, lr: 0.001}
+    - {label: l14_k64_gm0_lr1e3, emb: clip_l14, k: 64, p_gm: 0.0, lr: 0.001}
+  by_model:
+    - {label: k32_gm05_id05, p_gm: 0.5, id_drop: 0.5}
+    - {label: k32_gm1_id05, p_gm: 1.0, id_drop: 0.5}
+    - {label: k32_gm0_id05, p_gm: 0.0, id_drop: 0.5}
+    - {label: k64_gm1_id05, k: 64, p_gm: 1.0, id_drop: 0.5}
+    # round 2 of the grid (lr 1e-3, as on by_ad); selection still on the model-disjoint internal val only
+    - {label: k32_gm05_id05_lr1e3, p_gm: 0.5, id_drop: 0.5, lr: 0.001}
+    - {label: k32_gm1_id05_lr1e3, p_gm: 1.0, id_drop: 0.5, lr: 0.001}
+    - {label: k32_gm1_id07_lr1e3, p_gm: 1.0, id_drop: 0.7, lr: 0.001}
+    - {label: k16_gm1_id05_lr1e3, k: 16, p_gm: 1.0, id_drop: 0.5, lr: 0.001}
+    - {label: l14_k32_gm05_id05_lr1e3, emb: clip_l14, p_gm: 0.5, id_drop: 0.5, lr: 0.001}
+    - {label: l14_k32_gm1_id05_lr1e3, emb: clip_l14, p_gm: 1.0, id_drop: 0.5, lr: 0.001}
